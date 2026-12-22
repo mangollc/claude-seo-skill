@@ -1,30 +1,29 @@
 ---
 name: seo-aeo
 description: |
-  AI Search Optimization (AEO / Answer Engine Optimization): optimize for Google AI Overviews,
-  Perplexity citations, ChatGPT mentions. Structured data for AI consumption, FAQ and entity
-  optimization, brand authority signals, brand SERP management.
+  AI search optimization (AEO, GEO) for Google AI Overviews and AI Mode, ChatGPT, Perplexity,
+  Gemini, Grok and Claude: eligibility and AI crawler controls, clear answers and first-hand
+  evidence, entity facts, brand SERP, video, voice and citation monitoring.
 
   USE FOR:
-  - "AI search", "AEO", "GEO", "AI overview", "AI optimization"
-  - "answer engine optimization", "AI engine optimization", "generative engine optimization"
-  - "Perplexity", "ChatGPT visibility", "AI citations"
-  - "Google AI Overview", "SGE", "search generative experience"
-  - "entity optimization", "knowledge graph", "knowledge panel"
-  - "FAQ schema", "structured data for AI"
-  - "brand mentions", "authority signals", "brand SERP"
-  - "brand search results", "what shows when you Google us"
-  - "enhance AEO", "what people ask AI", "LLM queries", "AI question discovery"
-  - "people also ask", "autocomplete mining", "Reddit questions", "Quora questions"
-  - "AI visibility testing", "AI citation testing"
+  - "AEO", "GEO", "AI search", "AI overview", "SGE", "answer engine optimization"
+  - "ChatGPT visibility", "Perplexity", "Gemini", "Grok", "Claude AI visibility", "AI citations"
+  - "llms.txt", "AI crawlers", "Google-Extended", "block AI bots"
+  - "entity optimization", "knowledge panel", "FAQ schema", "structured data for AI"
+  - "brand mentions", "brand SERP", "what shows when you Google us"
+  - "enhance AEO", "people also ask", "what people ask AI", "Reddit questions"
+  - "AI visibility testing", "AI citation monitoring", "track AI mentions"
+  - "YouTube AEO", "video SEO for AI", "voice search", "Siri SEO"
 
-  Uses firecrawl to analyze AI search results and competitor AI visibility.
+  Uses Firecrawl for source discovery and tracked engine captures for measured AI visibility.
   Multi-client: stores results in .seo/clients/{client}/aeo/
 ---
 
 # AI Search Optimization (AEO)
 
 Load client context first. See seo-keywords [rules/client-setup.md](../seo-keywords/rules/client-setup.md).
+
+Read [search guidance](../../references/search-guidance.md) before you advise. On Google, AEO and GEO are normal SEO: an eligible page, useful original content, and no special AI markup. For other engines, separate what the operator documents from what you infer, and test an inference with recorded answers.
 
 ## File Organization
 
@@ -37,7 +36,9 @@ aeo/
 ├── structured-data-audit.json        # AI-focused schema audit
 ├── enhance-aeo-{date}.json           # Enhanced AEO discovery results
 ├── question-master-list.json         # All discovered questions (deduplicated)
-├── ai-visibility-scorecard.json      # Keyword-by-keyword AI test results
+├── ai-visibility-scorecard.json      # AI sample coverage and outcomes
+├── prompt-tracker/                  # Exact prompts, answered samples and source URLs
+├── monitoring/                      # Monthly scorecards and brand accuracy checks
 ├── aeo-checklist-results/
 │   └── {url-slug}-aeo.json           # Per-page AEO scores
 └── .firecrawl/
@@ -45,8 +46,7 @@ aeo/
     ├── auto-*.json                   # Autocomplete mining results
     ├── reddit-*.json                 # Reddit question mining results
     ├── quora-*.json                  # Quora question mining results
-    ├── atp-*.json                    # AnswerThePublic-style question map
-    └── ai-test-*.json                # AI visibility test results
+    └── atp-*.json                    # Candidate question map
 ```
 
 ## Understanding AI Search Engines
@@ -54,61 +54,52 @@ aeo/
 ### Google AI Overviews
 - Appears at top of Google search results for informational queries
 - Synthesizes information from multiple sources
-- Cites sources with links — being cited drives traffic
-- Favors: well-structured content, direct answers, authoritative sources, recent data
+- Can display links to supporting sources; measure referrals separately
+- Retain the actual answer and sources to evaluate a particular sample
 
 ### Perplexity
 - AI-powered answer engine that cites sources inline
-- Prioritizes: factual accuracy, well-structured content, source diversity, clear attribution
-- Being the definitive source for niche topics is key
-- Structured data and clear headings improve extraction
+- Record the answer, displayed citations, chosen mode and date
+- Evaluate source quality and content clarity as improvement hypotheses
 
-### ChatGPT / Bing
-- ChatGPT with browsing can cite web sources
-- Bing powers much of the web search integration
-- Entity signals (Wikipedia, Wikidata) strongly influence answers
-- Brand recognition and authority matter heavily
+### ChatGPT, Claude, Gemini and other AI answers
+
+Use [Prompt Tracker](../prompt-tracker/SKILL.md) for exact prompts, actual observed answers and captured sources. Identify the platform, model or selected mode, market and date. Bing Webmaster AI reports can describe aggregate activity for a verified property. Retain their reporting period and scope.
 
 ## Google AI Overview Optimization
 
 ### Step 1: Identify AI Overview Queries
 
-```bash
-# Search target keywords and check for AI Overview presence
-firecrawl search "{target-keyword}" --scrape --limit 5 -o .seo/clients/{slug}/aeo/.firecrawl/aio-{slug}.json --json
-```
-
-Check search results for AI Overview indicators. Not all queries trigger AI Overviews — focus on those that do.
+Use [evidence sources](../../references/provider-routing.md). A live Google AI Overview or a DataForSEO top-level `ai_overview` result can support a finding for the captured term, date, market and device. Use matching archival evidence where available. Use Firecrawl for candidate terms and for reading URLs already identified as sources. Put manual captures in [Prompt Tracker](../prompt-tracker/SKILL.md) under an explicit Google AI Overviews target.
 
 ### Step 2: Analyze Cited Sources
 
 For queries where AI Overviews appear, identify which sources get cited:
 
-**Common traits of AI Overview sources:**
-- Direct answer to the query in the first 1-2 sentences
-- Well-structured with clear H2/H3 headings
-- Uses lists, tables, and structured formats
-- Contains specific data, statistics, or facts
-- Has proper schema markup (FAQPage, HowTo, Article)
-- Is from a recognized authoritative domain
-- Content is recent and up-to-date
-- Uses concise, factual language (not marketing fluff)
+**Traits to inspect in the observed sources:**
+- Answers the question clearly
+- Contains first-hand experience, original data or an expert view
+- Gives specific facts that a reader can check
+- Is accurate and current
+- Uses headings, lists, tables or images where they help the reader
+- Uses factual language instead of marketing claims
 
-### Step 3: Optimize Content for AI Citation
+### Step 3: Improve the Page
 
 For each target page:
 
-1. **Lead with the answer**: First 50 words should directly answer the likely query
-2. **Use definition format**: "X is Y that Z" for concept queries
-3. **Structure for extraction**: Use H2 headings that match common questions
-4. **Include data**: Statistics, percentages, specific numbers are preferred
-5. **Add comparison tables**: AI loves structured data it can reference
-6. **Keep paragraphs short**: 2-3 sentences max for easy extraction
-7. **Use authoritative language**: Cite sources, link to studies, reference standards
+1. **Confirm eligibility**: the page is indexed, can show a snippet, and the site is included in Search generative AI features in Search Console
+2. **Add what others lack**: first-hand experience, original data, tests, photos or a named expert's view
+3. **Answer the main question near the start**, in the reader's words
+4. **Support claims**: use verified facts, explain their scope and link the source
+5. **Use the format that helps the reader**: headings, a table for a comparison, steps for a process, images or video for something visual
+6. **Correct outdated facts** and change the date only after a substantial change
+
+Google does not need short chunks, a fixed length, exact question headings or text rewritten for AI. Do not create a page for each query variation.
 
 ## Perplexity Citation Optimization
 
-### What Perplexity Prioritizes
+### Content quality checks for cited pages
 - **Factual accuracy**: verifiable claims with sources
 - **Comprehensive coverage**: thorough treatment of the topic
 - **Clear structure**: headings, lists, tables that make extraction easy
@@ -118,102 +109,40 @@ For each target page:
 
 ### Optimization Tactics
 
-1. **Become the definitive source**: For niche topics, create the most comprehensive resource
-2. **Original data**: Publish surveys, studies, or data analysis that others cite
-3. **FAQ format**: Question-and-answer format maps directly to how Perplexity answers queries
+1. **Allow the search crawler**: check that `PerplexityBot` can reach the page
+2. **Original data**: Publish surveys, studies, or data analysis that others can cite
+3. **Useful depth**: Answer the topic better than the pages it cites now
 4. **Entity clarity**: Make it unambiguous what entity/brand/concept the content is about
-5. **Cross-reference**: Link to authoritative sources to build credibility
-6. **Update frequency**: Keep content fresh with regular updates and current year references
+5. **Cross-reference**: Link to authoritative sources so readers can check the claims
+6. **Freshness**: Update facts when they change and use accurate publication or modification dates
 
 ## ChatGPT / Bing Optimization
 
-### Bing SEO Fundamentals
-Bing weighs some factors differently than Google:
-- **Exact-match keywords**: Bing is more keyword-literal than Google
-- **Social signals**: Bing considers social media activity more
-- **Multimedia**: Bing favors pages with images and video
-- **Domain age**: Established domains get more credit
-- **Official sources**: Bing strongly favors .gov, .edu, and Wikipedia
+### Search and entity evidence
 
-### Entity Signals for ChatGPT
+Check crawl access, index evidence, clear product information and consistent entity details. Use each engine's current documentation for claimed requirements. Evaluate observed answer sources and verified public brand profiles. Treat recognition and ranking changes as outcomes to measure.
 
-ChatGPT's knowledge includes entities from:
-- **Wikipedia**: Having a Wikipedia page significantly increases brand/entity recognition
-- **Wikidata**: Structured entity data feeds into AI knowledge bases
-- **Social profiles**: Consistent entity data across LinkedIn, Twitter/X, Crunchbase
-- **News coverage**: Press mentions train AI models on brand associations
-- **Schema.org Organization**: sameAs links to all official profiles
+**Action items**
+1. Check that `OAI-SearchBot` is allowed. OpenAI states that sites which opt out are not shown in ChatGPT search answers. `GPTBot` controls training only.
+2. Verify official profiles, brand names and domain aliases.
+3. Correct confirmed inconsistencies in draft recommendations.
+4. Keep Organization and sameAs facts aligned with real public identities.
+5. Use recorded engine samples to determine whether a brand was mentioned or cited.
+6. Carry out publication or profile edits only under the user's requested action.
 
-**Action items:**
-1. Check if brand/founder has a Wikipedia page (if notable enough to qualify)
-2. Verify Wikidata entry exists and is accurate
-3. Ensure consistent brand information across all platforms
-4. Build press coverage and news mentions
-5. Implement Organization schema with comprehensive sameAs links
+## Structured Data
 
-## Structured Data for AI Consumption
+Google AI features need no structured data and no special types. Use markup for rich results that Google supports, and to describe visible facts for other consumers. Check the current feature list in [search guidance](../../references/search-guidance.md).
 
-Beyond standard SEO schema, these types specifically help AI extraction:
+| Type | Use it when | What to expect |
+|------|-------------|----------------|
+| Article, Product, VideoObject, BreadcrumbList | The page qualifies for a supported feature | Rich result eligibility |
+| Organization, LocalBusiness | Homepage or location page with confirmed facts | Clear business details |
+| FAQPage, HowTo | The page visibly shows that content | No Google rich result. Optional |
+| DefinedTerm | A glossary page defines the term | No Google rich result. Optional |
+| Speakable | English-language news in the United States | Beta feature for Google Assistant |
 
-### FAQPage Schema
-Most impactful for AEO — provides direct Q&A pairs AI can quote:
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "FAQPage",
-  "mainEntity": [
-    {
-      "@type": "Question",
-      "name": "What is {topic}?",
-      "acceptedAnswer": {
-        "@type": "Answer",
-        "text": "Concise, direct answer here. {topic} is..."
-      }
-    }
-  ]
-}
-```
-
-### HowTo Schema
-Step-by-step instructions AI can present directly:
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "HowTo",
-  "name": "How to {do thing}",
-  "step": [
-    { "@type": "HowToStep", "name": "Step title", "text": "Step description" }
-  ]
-}
-```
-
-### DefinedTerm Schema
-For glossary/definition content AI frequently references:
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "DefinedTerm",
-  "name": "Term Name",
-  "description": "Clear definition of the term"
-}
-```
-
-### Speakable Property
-Mark content suitable for voice assistants:
-
-```json
-{
-  "@context": "https://schema.org",
-  "@type": "Article",
-  "speakable": {
-    "@type": "SpeakableSpecification",
-    "cssSelector": [".article-summary", ".key-takeaway"]
-  }
-}
-```
+Use the `/schema` command to generate and validate markup.
 
 ### Organization with Comprehensive sameAs
 Link all brand profiles for entity recognition:
@@ -241,17 +170,17 @@ Link all brand profiles for entity recognition:
 ### People Also Ask (PAA) Mining
 
 ```bash
-# Search target queries to find PAA questions
+# Discover questions and pages for source research
 firecrawl search "{topic} FAQ" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.firecrawl/paa-{slug}.json --json
 firecrawl search "what is {topic}" --scrape --limit 5 -o .seo/clients/{slug}/aeo/.firecrawl/whatis-{slug}.json --json
 firecrawl search "how does {topic} work" --scrape --limit 5 -o .seo/clients/{slug}/aeo/.firecrawl/howdoes-{slug}.json --json
 ```
 
-Collect PAA questions and create content that:
-1. Uses the exact question as an H2 heading
-2. Answers directly in the first sentence below the heading
-3. Expands with 2-3 supporting sentences
-4. Wraps in FAQPage schema
+Use verified PAA questions or clearly tagged source-page questions to improve useful content.
+1. Answer the question on the page where the reader needs it
+2. Use a heading in the reader's words when it helps them scan
+3. Give a direct answer, then the detail and evidence
+4. Add a new page only for a separate reader task
 
 ### Entity-First Writing Style
 - Define entities clearly on first mention
@@ -267,7 +196,7 @@ Check these authority indicators:
 |--------|-------------|--------|
 | Wikipedia page | `firecrawl search "{brand} wikipedia" --limit 3` | Present / Absent / Stub |
 | Wikidata entry | `firecrawl search "wikidata {brand}" --limit 3` | Present / Absent |
-| Knowledge Panel | `firecrawl search "{brand}" --limit 5` — check for KP in results | Triggered / Not triggered |
+| Knowledge Panel | Inspect an actual scoped result or DataForSEO knowledge-graph item | Observed / Absent in sample / Unmeasured |
 | Social profiles verified | Check LinkedIn, Twitter/X, Facebook, YouTube | All present / Gaps |
 | News coverage | `firecrawl search "{brand}" --sources news --limit 10` | Recent / Stale / None |
 | Industry mentions | `firecrawl search "{brand} {industry}" --limit 10` | Strong / Moderate / Weak |
@@ -284,7 +213,7 @@ firecrawl search "{brand_name}" --scrape --limit 20 -o .seo/clients/{slug}/aeo/.
 
 ### Audit the First Page
 
-For each result on page 1 of brand search:
+For each scoped observed result, retain its rank. For Firecrawl discovery, label ordering as discovery order.
 
 | Position | URL | Type | Sentiment | Owned? |
 |----------|-----|------|-----------|--------|
@@ -303,27 +232,27 @@ For each result on page 1 of brand search:
 
 1. **Claim and optimize all social profiles**: LinkedIn, Twitter/X, Facebook, YouTube, Instagram, Pinterest, TikTok (whichever are relevant)
 2. **Optimize for branded keywords**: Ensure homepage title includes brand name, about page ranks for "about {brand}"
-3. **Review management**: Respond to all reviews, encourage positive reviews to improve review site listings
+3. **Review management**: Draft context-aware replies and neutral requests for honest customer feedback
 4. **Press and PR**: Create newsworthy content that generates branded press mentions
 5. **Knowledge Panel**: Submit edits via Google if panel exists, build entity signals if it doesn't
 
 ## Per-Page AEO Checklist
 
-For each important page, score against these AI-readiness factors:
+Check eligibility first. If the page is blocked, not indexed or not allowed to show a snippet, fix that before you score it.
+
+Use the weights below as a content-readiness checklist. Show applicability and evidence coverage. The checklist does not measure engine visibility or guarantee citations. Version 1.3.0 replaced the points for FAQ markup, speakable markup and a 50-word opening, so do not compare its totals with older scores.
 
 | Factor | Check | Points |
 |--------|-------|--------|
-| Direct answer in first 50 words | Does the opening directly answer the target query? | 15 |
-| FAQ section present | Are there Q&A pairs on the page? | 10 |
-| FAQPage schema | Is FAQ content wrapped in JSON-LD? | 10 |
-| Clear entity markup | Organization/Person/Product schema present? | 10 |
-| Structured data (lists/tables) | Does the page use lists and tables for key data? | 10 |
-| Concise definitions | Are key terms defined clearly? | 10 |
-| Authoritative sources cited | Does content link to studies, official sources? | 10 |
-| Author byline with credentials | Is there a named, credible author? | 10 |
-| Updated date visible | Does the page show a recent update date? | 5 |
-| speakable content marked | Is key content marked for voice assistants? | 5 |
-| sameAs links on entity pages | Do brand/person pages link to all profiles? | 5 |
+| Clear answer near the start | Does the opening answer the reader's main question? | 15 |
+| First-hand evidence | Does the page add experience, original data, tests or photos? | 20 |
+| Follow-up questions covered | Does the page answer what the reader needs next, in any format? | 10 |
+| Accurate, current facts | Are facts correct, dated where needed, and easy to verify? | 15 |
+| Sources cited | Does content link to studies or official sources for its claims? | 10 |
+| Author or reviewer | Is there a named person with relevant experience? | 10 |
+| Helpful formats | Do lists, tables, images or video make the answer easier to use? | 10 |
+| Clear entity facts | Are the brand, people and products named consistently, with Organization `sameAs` to official profiles? | 5 |
+| Honest dates | Do the dates match real publication and substantial changes? | 5 |
 
 **Total: 100 points**
 
@@ -333,21 +262,11 @@ Grade: A (85-100), B (70-84), C (55-69), D (40-54), F (< 40)
 
 ## Enhanced AEO Discovery (AI Question Discovery)
 
-The `/enhance-aeo` command runs 5 deep-discovery modules to find what real people are asking AI engines about your topic, and tests how visible you are in AI-generated answers. No API keys needed — uses Firecrawl search to mine publicly available data.
-
-### Why This Matters
-
-LLMs learn from and cite the same content that appears in:
-- Google's "People Also Ask" boxes
-- Google autocomplete suggestions
-- Reddit threads and Quora answers
-- FAQ-style content across the web
-
-By mining these sources, you discover the exact questions people ask AI chatbots — and can create content that AI engines will cite.
+The `/enhance-aeo` command collects attributable questions, connects them to independent AI prompt samples and checks crawler controls. The [provider routing](../../references/provider-routing.md) guide explains optional DataForSEO and Firecrawl. Questions discovered in search and communities are useful candidates for buyer prompts. Source any claims about actual buyer language or specific engine output.
 
 ### Module 1: People Also Ask (PAA) Chain Mining
 
-PAA questions are the strongest proxy for LLM queries. Google shows these because people commonly ask them — the same people then ask ChatGPT, Perplexity, etc.
+Use People Also Ask as a question discovery source. Record the actual SERP feature when available, and verify relevance against other buyer evidence.
 
 Search patterns:
 - `{keyword}` — direct PAA boxes
@@ -360,14 +279,14 @@ Extract and deduplicate all PAA questions, group by intent.
 
 ### Module 2: Google Autocomplete Mining
 
-Autocomplete reflects real-time search behavior. Patterns:
+Use a recorded autocomplete response to identify actual completions. These modifier patterns generate candidate queries until verified.
 - `{keyword} + [a, how, best, for, can, should, is]`
 
-Cross-reference with PAA results — overlapping questions are highest priority.
+Cross-reference observed questions with PAA and buyer evidence. Count independent source support rather than repeated searches.
 
 ### Module 3: Reddit & Quora Question Mining
 
-These platforms are where real people ask real questions in natural language — the same format they use with AI chatbots. LLMs are also trained on this data.
+Use questions from these platforms as concrete examples of buyer vocabulary and constraints.
 
 Search patterns:
 - `site:reddit.com {keyword}` — Reddit threads
@@ -375,7 +294,7 @@ Search patterns:
 - `reddit {keyword} recommendations` — Purchase intent
 - `reddit best {keyword}` — Comparison intent
 
-Extract: thread titles (= questions), top-voted answers (= what AI learns from), brand mentions, pain points, decision criteria.
+Extract: thread titles (= questions), top-voted answers (responses and context), brand mentions, pain points, decision criteria.
 
 ### Module 4: AnswerThePublic-Style Question Mapping
 
@@ -384,36 +303,173 @@ Build a complete question tree using all question word variations:
 
 Creates a visual question map showing all angles people approach the topic from.
 
-### Module 5: Automated AI Visibility Testing
+### Module 5: AI Visibility Testing
 
-Systematically test each of the client's top keywords (up to 20):
+Compare roughly five sourced prompts across directly observed surfaces using [Prompt Tracker](../prompt-tracker/SKILL.md). Keep normal source discovery separate. Show date, locale, model or surface, complete and known-source counts, cited links, brand mentions, and evidence paths. Examine page traits as hypotheses to check in follow-up runs.
 
-For each keyword:
-1. Search via Firecrawl, check results for AI Overview presence
-2. Check if client is cited in AI features
-3. Identify which competitors ARE cited
-4. Scrape top-cited competitor pages
-5. Reverse-engineer WHY they get cited (structure, schema, depth, FAQ sections, author credentials)
+### Module 6: Crawler and AI Controls
 
-Output an AI Visibility Scorecard:
-
-| Keyword | AI Overview? | You Cited? | Top Cited | Gap |
-|---------|-------------|------------|-----------|-----|
-| kw1 | Yes/No | Yes/No | competitor | High/Med/Low |
+Check which search crawlers can reach the site, which training controls are set, and which page controls limit snippets. Use the control table in [search guidance](../../references/search-guidance.md) for the effect of each one.
 
 ### Master Question List
 
-After all 5 modules complete, compile a deduplicated master list:
+After modules 1-5 complete, compile a deduplicated master list:
 - Total unique questions across all sources
-- Ranked by frequency (appeared in multiple modules = higher priority)
-- Tagged with source: PAA, Autocomplete, Reddit, Quora, Question Map
+- Ranked by buyer fit and independent source corroboration
+- Tagged with actual source and observed versus generated status
 - Tagged with intent: Informational, Commercial, Navigational, Transactional
 - Tagged with status: Answered on your site / Not answered / Partially answered
 
 ### Action Plan Output
 
-1. Top 10 questions to create content for (highest frequency, not yet answered)
-2. Top 5 existing pages to restructure for AI citation
-3. Schema markup additions needed
-4. Content gaps where competitors dominate AI results
-5. Reddit/Quora communities to participate in for brand visibility
+1. Crawler or AI settings that conflict with the owner's intent
+2. Priority unanswered buyer questions with supporting evidence
+3. Top 5 existing pages to improve with evidence, clearer answers or corrected facts
+4. Structured data for visible content that a supported feature can use
+5. Content gaps where recorded samples cite competitors
+6. Reddit or Quora discussions where someone from the business can help and disclose the relationship
+
+---
+
+## llms.txt (optional)
+
+`llms.txt` is a proposed Markdown file at the site root that lists the most useful pages for language models. It does not allow or block anything.
+
+- Google Search ignores it. It gives no benefit and causes no harm there.
+- Do not score it, call its absence a problem, or sell it as AI visibility. If the client asks, explain what is known.
+- It can help when a client's own users or tools load documentation into an AI assistant. That mainly applies to documentation, API and developer sites.
+
+If the client wants one, save a draft to `.seo/clients/{slug}/aeo/llms.txt`:
+
+```markdown
+# {Brand or product name}
+
+> {One to three sentences: what it is and who it is for.}
+
+## Docs
+- [Getting started]({url}): {one-line description}
+- [API reference]({url}): {one-line description}
+
+## Optional
+- [About]({url}): {one-line description}
+```
+
+Use canonical URLs that return HTTP 200, keep the list short, and tell the client to update it when those pages change. If `/llms.txt` returns HTML with HTTP 200, the server is sending the app shell instead of the file.
+
+---
+
+## Grok and X
+
+Grok can search [X posts](https://docs.grok.com/developers/tools/x-search) and [the web](https://docs.grok.com/developers/tools/web-search). Those pages describe the search tools. They do not say how Grok ranks sources, so test any tactic with recorded answers.
+
+1. Publish useful findings on X from the brand's official account and link the source page.
+2. Answer real questions in the client's field from an identified account.
+3. Put the site URL in the X profile, and add the profile to Organization `sameAs`.
+4. Record Grok answers in [Prompt Tracker](../prompt-tracker/SKILL.md) as a manual target, and judge changes from those records.
+
+---
+
+## Gemini
+
+The Gemini app is separate from AI Overviews and AI Mode in Search.
+
+1. Check `Google-Extended`. A block stops the site's content from grounding answers in Google AI products outside Search. It does not affect Search.
+2. Keep the page eligible for Google Search. Grounding uses content from the Google Search index.
+3. Keep the Business Profile and Merchant Center data accurate for local and product questions.
+4. Record Gemini answers in [Prompt Tracker](../prompt-tracker/SKILL.md). Do not infer them from AI Overviews.
+
+---
+
+## Claude
+
+Anthropic documents three crawlers with separate roles:
+
+| User agent | Effect of a block |
+|------------|-------------------|
+| `Claude-SearchBot` | Can reduce visibility and accuracy in Claude search results |
+| `Claude-User` | Claude cannot open the page when a user asks about it |
+| `ClaudeBot` | Keeps future content out of model training. It does not control search |
+
+```bash
+curl -sS --max-time 30 "{domain}/robots.txt" | grep -i -A3 claude
+```
+
+A rule under `User-agent: *` also applies when no Claude group exists. Read the whole file, and check firewall rules when the logs show blocked requests.
+
+---
+
+## YouTube and Video
+
+Google Search can show relevant video, and its AI features can too.
+
+1. **Make the video useful first**: show the task, the product or the test. A clip that only reads an article adds little.
+2. **Title and description**: say what the video shows. Link the related page.
+3. **Timestamps**: add times and clear labels in the YouTube description. Google uses them for key moments.
+4. **Captions**: correct the automatic captions, especially names, numbers and product terms. Put a transcript on the page when readers need it.
+5. **Embed**: place the video where it helps the reader. For Google video features from the client's own site, give the video its own watch page with VideoObject markup. Google does not show those features for a page where the video only supports the text.
+6. **Measure**: add the channel as a platform property in Search Console to see its clicks and impressions in Search and in AI features.
+
+```json
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "{video title}",
+  "description": "{what the video shows}",
+  "thumbnailUrl": "{thumbnail-url}",
+  "uploadDate": "{date with time zone}",
+  "duration": "PT{M}M{S}S",
+  "embedUrl": "{embed-url}"
+}
+```
+
+---
+
+## Voice Assistants
+
+This plugin has no measurement source for voice answers. Treat voice as a side benefit of clear answers and correct local data.
+
+1. Keep hours, phone, address and services correct in Google Business Profile, Apple Maps and Bing Places.
+2. Answer spoken-style questions such as "how much does {service} cost?" on the page that covers the service.
+3. Read the key answer aloud. Shorten it if it is hard to follow.
+4. Use speakable markup only for English-language news in the United States.
+
+---
+
+## AI Citation Monitoring
+
+Use two kinds of evidence and keep them apart.
+
+| Evidence | Use it for |
+|----------|------------|
+| [Prompt Tracker](../prompt-tracker/SKILL.md) records | Exact answers, mentions and sources for about five fixed prompts on each surface |
+| Search Console generative AI reports | Clicks, impressions, CTR and impression share for Google AI features |
+
+Do not use Firecrawl web results as proof of an AI answer or a citation.
+
+### Monthly Scorecard
+
+Save it to `.seo/clients/{slug}/aeo/monitoring/scorecard-{year}.json`:
+
+| Prompt | Surface | Date | Sources known? | Client cited | Cited URL | Competitors cited | Change on a matching sample |
+|--------|---------|------|----------------|--------------|-----------|-------------------|-----------------------------|
+| prompt 1 | Google AI Overview | {date} | Yes | Yes | /blog/post | competitor.com | New citation |
+| prompt 2 | ChatGPT | {date} | Unknown | — | — | — | Not comparable |
+
+### Accuracy Checks
+
+When an answer describes the brand, check the product description, prices, availability and dates. Save the result to `monitoring/brand-audit-{date}.json`. If the answer is wrong:
+
+1. Find the page that the answer cites. If the client's page is wrong or unclear, correct it and request a recrawl.
+2. If the client's page is right and Google misread it, use the Feedback link below the answer.
+3. If another site is wrong, ask its owner for a correction and give the evidence.
+4. Follow the site's own rules for Wikipedia and Wikidata, and disclose the relationship.
+5. Keep the Search Console Removals tool for urgent cases. It hides the page from all of Google Search for about six months.
+
+### Citation Gap Response
+
+If a competitor is cited and the client is not, for the same prompt:
+
+1. Read the cited page and note what it offers that the client's page lacks.
+2. Check that the engine's search crawler can reach the client's page.
+3. Run `/content-brief {keyword}` to plan what the client can add from its own experience.
+4. Retest the same prompt, surface and settings after the change.

@@ -21,6 +21,8 @@ description: |
   Multi-client: stores results in .seo/clients/{client}/keywords/
 ---
 
+
+Use [evidence sources](../../references/provider-routing.md) for optional DataForSEO fields and Firecrawl fallback. Label the scope, date and provenance of each metric. Apply [search guidance](../../references/search-guidance.md) when keywords turn into pages.
 # SEO Keyword Strategy
 
 Always load client context first. See [rules/client-setup.md](rules/client-setup.md) for the client loading pattern.
@@ -83,6 +85,8 @@ Generate geo-modified variants for each core service:
 - `emergency {service} {city}` — urgent intent
 - `{service} reviews {city}` — social proof
 
+These variants are for research. Group them by reader task and serve each group with one page. Do not plan a page for each variant, city or zip code, and do not list places in the text to match searches.
+
 ### Step 4: Revenue Mapping
 
 Classify each keyword by revenue potential:
@@ -123,7 +127,7 @@ Group keywords into clusters by semantic similarity and shared SERP results.
 
 ### Method
 
-For each seed keyword group, search Google via firecrawl and compare the top 10 results. Keywords that share 3+ of the same top 10 URLs belong to the same cluster.
+Compare same-locale, same-device organic results from DataForSEO or a matching observed SERP. Three shared top-10 URLs is a clustering heuristic, checked against intent. Firecrawl discovery or generated variants support provisional semantic clusters until rank evidence is available.
 
 ```bash
 # Search for each keyword to see SERP overlap
@@ -162,14 +166,14 @@ For each keyword, classify intent based on SERP analysis:
 
 ## Difficulty Assessment
 
-For each target keyword, analyze the top 10 SERP results:
+Use actual scoped organic results when available. Otherwise analyze relevant discovered pages and label the 1–10 difficulty rating as a qualitative estimate. Retain provider difficulty separately on its original scale.
 
 ```bash
 firecrawl search "{keyword}" --scrape --limit 10 -o .seo/clients/{slug}/keywords/.firecrawl/difficulty-{slug}.json --json
 ```
 
 Score difficulty (1-10) based on:
-- **Content depth**: avg word count of top 10 results
+- **Content quality**: how well the top 10 pages answer the task, and whether they show first-hand evidence
 - **Domain authority signals**: well-known brands vs niche sites
 - **Content freshness**: how recently updated
 - **SERP feature presence**: featured snippets, PAA boxes (more features = more competition)
@@ -195,11 +199,11 @@ Build a content architecture around topic clusters:
 
 ### Step 1: Identify Pillar Topics
 
-From keyword clusters, identify 3-5 broad pillar topics that the client should own. Each pillar becomes a comprehensive page (2000+ words).
+From keyword clusters, identify useful pillar topics and the reader tasks each page should cover. Check the existing inventory before creating new pages.
 
 ### Step 2: Map Cluster Content
 
-For each pillar, identify 8-15 supporting cluster articles that link back to the pillar page. Use keyword clusters to assign one cluster per article.
+For each pillar, map distinct intent gaps to existing or proposed supporting pages. Use 8–15 as a planning example and preserve useful existing pages.
 
 ### Step 3: Internal Link Map
 
@@ -234,21 +238,21 @@ Define the linking structure:
 
 ## SERP Feature Analysis
 
-For target keywords, identify which SERP features appear and which the client can win:
+For target keywords, identify features from captured SERPs or dedicated provider data, and assess realistic opportunities. The Firecrawl searches below discover related pages. Report a feature only when its actual result type was captured.
 
 ```bash
 firecrawl search "{keyword}" --scrape --limit 5 -o .seo/clients/{slug}/keywords/.firecrawl/serp-{slug}.json --json
 ```
 
 Track these SERP features:
-- **Featured Snippet** (paragraph, list, table) — optimize content format to match
-- **People Also Ask** — create FAQ content for these questions
+- **Featured Snippet** (paragraph, list, table) — Google selects these. A clear answer in a fitting format can help
+- **People Also Ask** — answer the useful questions on the page where the reader needs them
 - **Image Pack** — optimize images with descriptive alt text and filenames
 - **Video Carousel** — create video content for these queries
-- **Local Pack** — requires GBP optimization (see seo-local skill)
-- **Knowledge Panel** — requires entity optimization (see seo-aeo skill)
-- **AI Overview** — requires AEO optimization (see seo-aeo skill)
-- **Sitelinks** — requires clear site architecture and navigation
+- **Local Pack** — check scoped observed results and verified business profiles
+- **Knowledge Panel** — inspect an actual panel and verify the described entity
+- **AI Overview** — capture its actual answer and references, then inspect those sources. Google does not show individual AI queries, so use the query groups in Search Console Insights when the property has them
+- **Sitelinks** — observe actual selected links and assess navigation
 
 ## Competitor Content Strategy Reverse Engineering
 
@@ -263,13 +267,20 @@ firecrawl map {competitor-domain} -o .seo/clients/{slug}/keywords/.firecrawl/com
 Then scrape a sample of pages to analyze:
 - **Content types**: blog posts, landing pages, tools, comparisons, case studies
 - **Publishing frequency**: estimate from URL dates, sitemap lastmod, or content dates
-- **Content length patterns**: sample 10-15 pages, calculate avg word count by content type
+- **Evidence patterns**: sample 10-15 pages and note own data, tests, examples and named experts
 - **Topic coverage**: map their content to your topic clusters to find their strengths/weaknesses
 - **Update cadence**: look for "updated on" dates, fresh statistics, recent examples
 
 ## Programmatic SEO Templates
 
-For SaaS/ecommerce clients with repeatable page patterns:
+For clients with repeatable page patterns and real data behind each page.
+
+**Check before you build.** Create a page only when all of these are true:
+- The page has facts of its own that a reader needs, such as local staff, prices, stock, reviews, test results or measured data.
+- It still helps a reader who arrives without a search engine.
+- It is not a copy of another page with the place, product or year replaced.
+
+Many pages without their own value are scaled content abuse. Similar city pages that funnel visitors to one place are doorway abuse. Start with a few pages, measure them, and add more only when readers use them.
 
 ### Location Pages Template
 
@@ -280,11 +291,11 @@ For SaaS/ecommerce clients with repeatable page patterns:
   "title_pattern": "{Service} in {City}, {State} | {Brand}",
   "h1_pattern": "{Service} in {City}, {State}",
   "sections": [
-    "Local intro paragraph with city-specific details",
+    "What is different at this location: team, address, hours, prices, permits",
     "Service description (shared, with local modifiers)",
     "Service area map / neighborhoods served",
-    "Local testimonials / reviews",
-    "FAQPage schema with city-specific FAQ",
+    "Work completed here, with photos, and genuine local reviews",
+    "Useful city-specific questions and answers",
     "CTA with local phone number"
   ],
   "schema_type": "LocalBusiness",
@@ -306,7 +317,7 @@ For SaaS/ecommerce clients with repeatable page patterns:
     "Pricing comparison",
     "Pros and cons of each",
     "Who should choose which",
-    "FAQPage schema"
+    "Useful questions and answers with appropriate semantic markup"
   ],
   "schema_type": "Article",
   "internal_links": ["product-page", "pricing-page"]
@@ -322,11 +333,11 @@ For SaaS/ecommerce clients with repeatable page patterns:
   "title_pattern": "Best {Category} for {Modifier} ({Year})",
   "sections": [
     "Quick picks / top 3 summary",
-    "Evaluation criteria",
+    "Evaluation criteria and how each option was tested",
     "Detailed reviews of each option",
     "Comparison table",
     "How to choose guide",
-    "FAQ section"
+    "Limits, conflicts of interest and test dates"
   ]
 }
 ```

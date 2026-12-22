@@ -12,13 +12,17 @@ description: |
   - "review responses", "review templates", "respond to reviews"
   - "near me keywords", "local keywords", "geo keywords"
 
-  Uses firecrawl to scrape competitor GBP profiles and local SERPs.
+  Uses Firecrawl for public source discovery, observed profiles and optional scoped local SERP evidence.
   Multi-client: stores results in .seo/clients/{client}/local/
 ---
 
+
+Use [evidence sources](../../references/provider-routing.md) for optional DataForSEO fields and Firecrawl fallback. Label the scope, date and provenance of each metric.
 # Local SEO & Google Business Profile
 
 Load client context first. Requires `gbp` section in client config. See seo-keywords [rules/client-setup.md](../seo-keywords/rules/client-setup.md).
+
+Apply [search guidance](../../references/search-guidance.md) to location pages, reviews and directory work.
 
 ## File Organization
 
@@ -45,7 +49,9 @@ firecrawl search "{business_name} {city} reviews" --limit 10 -o .seo/clients/{sl
 wait
 ```
 
-**Analyze competitor patterns:**
+Inspect actual public profile posts or an authorized export before reporting competitor patterns. Search hits identify candidates. When a profile is unavailable, retain the gap and continue using the client's verified details.
+
+**Analyze observed patterns:**
 - What types of posts are they publishing? (Offers, updates, events, tips)
 - How frequently are they posting?
 - What CTAs are they using? (Call now, Book online, Learn more, Get offer)
@@ -126,7 +132,7 @@ Generate 12-16 posts per month (3-4 per week).
 - Mention the city/service area in each post
 - Use local landmarks or references when appropriate
 - End with a clear CTA
-- Keep under 300 words (GBP truncates long posts)
+- Check the current post type's character limit and count the completed draft, including any URL text
 - No hashtags (GBP isn't social media)
 
 ## NAP Consistency Audit
@@ -154,9 +160,9 @@ firecrawl search "{business_name} {phone}" --limit 10 -o .seo/clients/{slug}/loc
 - Industry-specific directories
 
 **For each listing check:**
-- Business name matches exactly (no abbreviations, no extra words)
-- Address matches exactly (same format, suite number, etc.)
-- Phone number matches (same format, no tracking numbers)
+- Business name identifies the same real business and follows that platform's guidelines
+- Address refers to the correct location or permitted service-area business, allowing normal formatting differences
+- Phone numbers reach the correct business, with intended tracking numbers documented
 - Website URL is correct
 - Hours are accurate
 - Categories are appropriate
@@ -219,13 +225,21 @@ firecrawl search "{business_name} {phone}" --limit 10 -o .seo/clients/{slug}/loc
 
 **Response rules:**
 - Respond within 24 hours
-- Always use the reviewer's name
+- Use the reviewer's public display name when appropriate and avoid exposing private customer details
 - Reference specific details from their review
 - Never argue or get defensive
 - Take the conversation offline for negative reviews
 - Keep it professional but warm
 
+**Review requests:**
+- Ask real customers for an honest review, in neutral words. Do not ask for a star rating.
+- Google Maps does not allow payment, discounts, gifts or free services for posting, changing or removing a review.
+- Do not ask only the customers who are likely to be positive.
+- Do not add review stars to the client's own pages for reviews about the client.
+
 ## Local Keyword Optimization
+
+A location page needs its own useful content: the team, address or service area, hours, prices, completed work and local rules. Do not publish a page for each city, neighborhood or zip code variant. Similar pages that funnel visitors to one place are doorway abuse.
 
 For each service in client config, generate geo-modified keyword variants:
 
@@ -243,6 +257,6 @@ For each service in client config, generate geo-modified keyword variants:
 | `{service} open now` | "plumber open now" | Urgent/hours |
 
 Map each variant to:
-- Recommended landing page (existing or new)
+- Recommended landing page. Use the existing service or location page first. Several variants share one page
 - GBP post usage (which posts should target this keyword)
 - Priority (based on revenue potential)

@@ -9,7 +9,7 @@ description: |
 
 ## Directory Structure
 
-Create `.seo/` in the working directory if it doesn't exist. Add `.seo/` to `.gitignore`.
+Resolve the intended project directory before creating `.seo/`. Add `/.seo/` to the local `.gitignore` while preserving existing entries. Use a simple lowercase, hyphenated client slug and verify existing profiles before reusing it. Create each nested output directory before writing. Provider failures must leave existing profiles and prior evidence intact.
 
 ```
 .seo/
@@ -20,6 +20,7 @@ Create `.seo/` in the working directory if it doesn't exist. Add `.seo/` to `.gi
     ├── technical/
     │   └── schema-markup/
     ├── content/
+    │   ├── briefs/
     │   └── page-scores/
     ├── local/
     │   └── gbp-posts/
@@ -27,8 +28,26 @@ Create `.seo/` in the working directory if it doesn't exist. Add `.seo/` to `.gi
     ├── backlinks/
     │   └── competitor-profiles/
     ├── aeo/
+    │   ├── monitoring/
+    │   └── prompt-tracker/
+    ├── competitors/
+    ├── quick-win/
+    ├── research/
+    ├── review/
+    ├── authority/
+    ├── .dataforseo/
     └── reports/
 ```
+
+### Existing `Clients/` folders
+
+Version 1.2.0 stored client data in `Clients/{client-name}/`. New clients use `.seo/clients/{slug}/`. Before you create a folder, look for the client in both places.
+
+- If only `Clients/{client-name}/` exists, use it as the client folder for the whole run. Read `Clients/{client-name}/` wherever a command says `.seo/clients/{slug}/`. The folder can lack a `config.json`; identify the client by the folder name and domain, and add the config there when the work needs one.
+- If both folders exist for the same client, use `.seo/clients/{slug}/`, tell the user, and read the older folder as earlier evidence.
+- Never move, merge or delete an existing folder unless the user asks. Keep `Clients/` in `.gitignore`.
+- Prompt Tracker always writes to `.seo/clients/{slug}/aeo/prompt-tracker/`, because its script uses that path.
+- Do not treat a folder named `Clients` as SEO data unless its subfolders match the structure above. It can belong to other work.
 
 ## Global Config: `.seo/config.json`
 
@@ -80,7 +99,7 @@ Create `.seo/` in the working directory if it doesn't exist. Add `.seo/` to `.gi
 
 ### Required Fields
 
-All clients must have: `name`, `slug`, `domain`, `business_type`, `industry`, `competitors` (min 2).
+Identify the client with `name`, `slug` and `domain`. Store confirmed `business_type`, `industry` and `competitors` as available. Missing competitors should be recorded as a research gap and populated when found.
 
 ### Optional Fields
 
@@ -93,10 +112,11 @@ All clients must have: `name`, `slug`, `domain`, `business_type`, `industry`, `c
 
 Every skill workflow should start by:
 
-1. Check if `.seo/` exists. If not, ask user to run `/new-client` first.
-2. If a client slug is provided, load `.seo/clients/{slug}/config.json`.
-3. If no slug is provided, check `.seo/config.json` for `default_client`.
-4. If no default, list available clients from `.seo/clients/` and ask user to choose.
+1. Resolve any supplied client slug, name or domain against existing client profiles. Compare exact hosts or recorded aliases so similarly named businesses remain distinct.
+2. If no client is supplied, use `.seo/config.json` and its `default_client` when valid.
+3. If multiple profiles match and the requested URL cannot resolve the choice, ask which client to use. Preserve the existing default unless the user requests a change.
+4. For a standalone URL audit with no matching client, complete the available review and return it in the conversation. If files are requested, use an explicitly identified local output directory and report its path. Never write a placeholder `{slug}` directory.
+5. For work that needs a saved client, reuse supplied context to initialize the profile. Missing optional fields should not block unrelated checks. Create nested `crawl-data/`, `.firecrawl/`, `serp-previews/`, and other subdirectories as their workflows need them.
 
 ## Creating a Client Slug
 
@@ -108,7 +128,7 @@ Convert client name to lowercase, replace spaces with hyphens, remove special ch
 
 After creating the client config:
 
-1. Run `firecrawl map {domain} -o .seo/clients/{slug}/technical/sitemap-urls.txt` to discover all URLs
+1. Run `firecrawl map "{domain}" -o .seo/clients/{slug}/technical/sitemap-urls.txt` to discover URLs. The installed CLI outputs one URL per line by default. With `--json`, extract `data.links[].url` before using a line-based URL consumer.
 2. Run `firecrawl scrape {domain} -o .seo/clients/{slug}/technical/homepage.md` to capture homepage
-3. Count total pages: `wc -l .seo/clients/{slug}/technical/sitemap-urls.txt`
+3. Count unique valid discovered URLs. Treat map output as a discovery sample and compare it with the actual XML sitemap.
 4. Display summary: client name, domain, total pages found, business type

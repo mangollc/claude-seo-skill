@@ -1,0 +1,56 @@
+{
+  "brands": [
+    {
+      "id": "northstar",
+      "name": "Northstar Workshop",
+      "aliases": [
+        "Northstar Workshop Tools"
+      ],
+      "domains": [
+        "northstar.example"
+      ]
+    },
+    {
+      "id": "sample-rival",
+      "name": "Sample Rival",
+      "domains": [
+        "sample-rival.example"
+      ]
+    }
+  ],
+  "prompts": [
+    {
+      "id": "small-team-choices",
+      "text": "What are the best inventory tools for a small workshop that needs barcode scanning?"
+    }
+  ],
+  "targets": [
+    {
+      "id": "chatgpt-web-us",
+      "engine": "chatgpt",
+      "source": "dataforseo-web",
+      "market": "US",
+      "language": "en",
+      "searchMode": "forced",
+      "locationCode": 2840
+    },
+    {
+      "id": "gemini-web-us",
+      "engine": "gemini",
+      "source": "dataforseo-web",
+      "market": "US",
+      "language": "en",
+      "searchMode": "default",
+      "locationCode": 2840
+    },
+    {
+      "id": "claude-ai-us",
+      "engine": "claude",
+      "source": "manual",
+      "surface": "Claude.ai",
+      "market": "US",
+      "language": "en",
+      "searchMode": "web"
+    }
+  ]
+}

@@ -5,30 +5,38 @@
   },
   "metadata": {
     "description": "SEO AEO Pro — Professional SEO and AI search optimization toolkit for agencies",
-    "version": "1.0.0"
+    "version": "1.3.0"
   },
   "plugins": [
     {
       "name": "seo-aeo-pro",
       "source": "./",
-      "description": "SEO AEO Pro — Professional SEO and AI search optimization toolkit for agencies. Keyword research, technical audits, content optimization, local SEO, backlink analysis, and AEO.",
-      "version": "1.0.0",
+      "description": "SEO and AI search toolkit for agencies: keyword research, technical audits, content, local SEO, backlinks, competitor analysis, buyer research, page briefs, AI answer tracking and reports. Includes /power_report, a branded PDF and HTML audit. Works with Firecrawl and client data; DataForSEO is optional.",
+      "version": "1.3.0",
       "author": {
-        "name": "mangollc"
+        "name": "AppDesign360"
       },
       "repository": "https://github.com/mangollc/claude-seo-skill",
       "license": "MIT",
       "keywords": [
         "seo",
         "aeo",
+        "geo",
+        "sxo",
         "keywords",
         "backlinks",
         "technical-seo",
+        "javascript-seo",
         "local-seo",
+        "google-business-profile",
         "content-optimization",
+        "content-brief",
         "schema-markup",
         "ai-search",
-        "google-business-profile",
+        "youtube-seo",
+        "voice-search",
+        "competitor-analysis",
+        "power-report",
         "agency"
       ]
     }

@@ -1,25 +1,23 @@
-# SEO AEO Pro
+<p align="center">
+  <a href="https://publishanswers.com"><img src="assets/publishanswers-logo.png" alt="PublishAnswers" width="320"></a>
+  <br>
+  <strong>Sponsored by <a href="https://publishanswers.com">PublishAnswers.com</a></strong>
+</p>
 
-> **Last updated: February 19, 2026**
+# SEO · AEO · AIO · GEO · SXO
 
-Your AI-powered SEO assistant. Just type simple commands and get professional-grade SEO analysis, keyword research, content scoring, and more — no SEO expertise required.
+**Professional search-visibility toolkit for agencies — Claude Code plugin.** Version 1.3.0, updated December 22, 2026.
 
-Works with any website. Built for agencies managing multiple clients.
+The plugin covers keyword research, technical audits, content, local SEO, backlinks, competitor analysis, AI search and client reports. You type a command, and Claude explains the result in plain language. You do not need SEO experience. Each client has its own folder, so agencies can run many clients at once.
 
----
-
-## What Can It Do?
-
-**Think of it as having an SEO expert on your team that works instantly.**
-
-- **Check your website's health** — find and fix technical problems hurting your Google rankings
-- **Find the right keywords** — discover what your customers are actually searching for
-- **Score any page** — get a 0-100 SEO score with a clear list of what to fix
-- **See how Google shows your page** — preview your search result before publishing
-- **Create social posts** — generate a full month of Google Business Profile posts
-- **Build link strategies** — find where competitors get their backlinks and create outreach plans
-- **Get found in AI search** — optimize for Google AI Overviews, Perplexity, and ChatGPT
-- **Monthly reports** — auto-generate professional SEO reports for clients
+- [Getting started](#getting-started)
+- [Flagship report](#-flagship-power_report)
+- [All commands](#all-commands)
+- [Guided workflows](#guided-workflows)
+- [Examples](#examples)
+- [Evidence and Google guidance](#evidence-and-google-guidance)
+- [Multiple clients](#managing-multiple-clients)
+- [Questions](#frequently-asked-questions)
 
 ---
 
@@ -27,54 +25,61 @@ Works with any website. Built for agencies managing multiple clients.
 
 ### What You Need
 
-1. **Claude Code** — the AI coding assistant from Anthropic
-   - Install it: https://docs.anthropic.com/en/docs/claude-code
+1. **Claude Code**, the AI coding assistant from Anthropic. Install it from https://docs.anthropic.com/en/docs/claude-code
 
-2. **Firecrawl** — used behind the scenes to read websites
-   - Open your terminal and run:
+2. **Firecrawl**, which reads websites for most commands. Run these lines in your terminal:
    ```
    npm install -g firecrawl-cli
    firecrawl login --browser
    ```
-   (A browser window will open — just sign in and you're done)
+   A browser window opens. Sign in there.
 
-### Install This Plugin
+3. **For some features only:**
+   - Python 3 with `reportlab` and `Pillow`, for the `/power_report` PDF
+   - Node.js 22 or later, for the Prompt Tracker and DataForSEO helpers
+   - A DataForSEO account, for keyword metrics, Google ranks and AI answer samples
+   - A Google PageSpeed Insights API key, for Core Web Vitals
 
-Open your terminal and run these two commands:
+### Install
+
+Add this repository as a plugin marketplace, then install the plugin:
 
 ```
 claude plugin marketplace add mangollc/claude-seo-skill
-claude plugin install seo-aeo-pro@claude-seo-skill
+claude plugin install seo-aeo-pro@seo-aeo-pro
 ```
 
-That's it. The SEO tools are now available everywhere on your computer.
+To use a copy on your computer, start Claude Code with `claude --plugin-dir "/absolute/path/to/seo-aeo-pro"`. Keep the `scripts/` and `references/` folders with the commands and skills.
+
+### Set Up Your First Client
+
+Open a terminal in your project, type `claude`, then run:
+
+```
+/seo-aeo-pro:new-client "Joe's Plumbing"
+```
+
+Claude reuses the details that you supplied and asks for missing client information. You can add competitors later.
 
 ---
 
-## How to Use It
+## ⭐ Flagship: `/power_report`
 
-### Step 1: Open Claude Code
+Runs a complete five-dimension audit end-to-end, scores each dimension separately, and renders a **branded, color-coded PDF + HTML deliverable** — the kind of report an agency charges $10k for.
 
-Open your terminal (or the terminal inside VS Code, Cursor, or any code editor) and type:
+| Dimension | What it covers |
+|-----------|----------------|
+| **SEO** | Classic organic visibility — technical, content, keywords, backlinks, local |
+| **AEO** | Answer Engine Optimization — clear answers, evidence, observed answer features |
+| **AIO** | AI Overviews Optimization — eligibility and measured visibility in AI Overviews and AI Mode |
+| **GEO** | Generative Engine Optimization — ChatGPT, Perplexity, Gemini, Grok, Claude |
+| **SXO** | Search Experience Optimization — Core Web Vitals, UX, conversion path |
+
+The report has a cover with the composite score, an executive summary, and one page for each dimension. Each page shows **what's working (green), what's broken (red), and prioritized fixes (amber)** with impact and effort tags. It also names anything that could not be measured. Branded for [appdesign360.com](https://appdesign360.com).
 
 ```
-claude
+/seo-aeo-pro:power_report acme.com
 ```
-
-### Step 2: Set Up Your First Client
-
-```
-/new-client "Joe's Plumbing"
-```
-
-Claude will ask you a few questions:
-- What's the website URL?
-- What type of business is it? (local, online software, online store, etc.)
-- Who are 2-3 competitors?
-
-### Step 3: Start Using Commands
-
-Just type any command. Here are the most popular ones:
 
 ---
 
@@ -84,46 +89,78 @@ Just type any command. Here are the most popular ones:
 
 | Type this | What it does |
 |-----------|-------------|
-| `/new-client "Business Name"` | Set up a new client for tracking |
+| `/seo-aeo-pro:new-client "Business Name"` | Set up a new client for tracking |
 
 ### Analyzing Your Website
 
 | Type this | What it does |
 |-----------|-------------|
-| `/audit https://yoursite.com` | Full website health check with a score out of 100 and a prioritized fix list |
-| `/score-page https://yoursite.com/page "your keyword"` | Score a specific page's SEO (0-100) and tell you exactly what to fix |
-| `/serp-preview https://yoursite.com/page` | Show what your page looks like in Google search results |
-| `/cannibalization "client-name"` | Find pages on your site that compete against each other (hurting both) |
-| `/content-decay "client-name"` | Find old content that needs updating |
+| `/seo-aeo-pro:power_report yoursite.com` | Full SEO, AEO, AIO, GEO and SXO audit as a branded PDF and HTML report |
+| `/seo-aeo-pro:audit https://yoursite.com` | Technical health check with a score out of 100 and a prioritized fix list |
+| `/seo-aeo-pro:quick-win yoursite.com` | The top 10 fixes that take hours, ranked by impact and effort |
+| `/seo-aeo-pro:score-page https://yoursite.com/page "your keyword"` | Score one page (0-100) and list what to fix |
+| `/seo-aeo-pro:serp-preview https://yoursite.com/page` | Preview how a page can look in Google results |
+| `/seo-aeo-pro:cannibalization "client-name"` | Find pages on your site that compete with each other |
+| `/seo-aeo-pro:content-decay "client-name"` | Find older content that needs an update |
 
-### Finding Keywords
+### Keywords and Competitors
 
 | Type this | What it does |
 |-----------|-------------|
-| `/keywords "plumber austin" --local` | Find keywords for a local business |
-| `/keywords "project management" --saas` | Find keywords for an online software company |
-| `/topic-map "client-name" "main topic"` | Plan your entire content strategy around a topic |
+| `/seo-aeo-pro:keywords "plumber austin" --local` | Find keywords for a local business |
+| `/seo-aeo-pro:keywords "project management" --saas` | Find keywords for an online software company |
+| `/seo-aeo-pro:topic-map "client-name" "main topic"` | Plan the pages for a topic and how they link |
+| `/seo-aeo-pro:competitor-compare "client-name" competitor.com` | Compare your site with a competitor, side by side |
 
 ### Creating Content
 
 | Type this | What it does |
 |-----------|-------------|
-| `/schema https://yoursite.com/page` | Generate structured data code (helps Google understand your page) |
-| `/gbp-calendar "client-name"` | Create a full month of Google Business Profile posts, ready to copy-paste |
+| `/seo-aeo-pro:content-brief "your keyword"` | Write a researched brief for a new page or a refresh |
+| `/seo-aeo-pro:schema https://yoursite.com/page` | Generate structured data that matches the page |
+| `/seo-aeo-pro:gbp-calendar "client-name"` | Draft a month of Google Business Profile posts |
 
 ### AI Search Visibility
 
 | Type this | What it does |
 |-----------|-------------|
-| `/aeo-check "Your Brand" "keyword1" "keyword2"` | Check if your brand shows up in AI search results (Google AI, Perplexity, ChatGPT) |
-| `/brand-serp "Your Brand"` | See what appears when someone Googles your brand name |
-| `/enhance-aeo "client-name" "topic"` | Deep AI question discovery — find what people ask LLMs, test AI visibility across all keywords, mine Reddit/Quora/PAA |
+| `/seo-aeo-pro:aeo-check "Your Brand" "keyword1" "keyword2"` | Check recorded AI answers and page readiness |
+| `/seo-aeo-pro:enhance-aeo "client-name" "topic"` | Find buyer questions, review AI answers and check AI crawler settings |
+| `/seo-aeo-pro:brand-serp "Your Brand"` | See what appears when someone Googles your brand name |
 
 ### Reporting
 
 | Type this | What it does |
 |-----------|-------------|
-| `/report "client-name"` | Generate a professional monthly SEO report |
+| `/seo-aeo-pro:report "client-name"` | Generate a monthly SEO report |
+
+---
+
+## Guided Workflows
+
+These workflows start only when you type them. [The workflow guide](LOCAL-UPDATE.md) explains each one and the data setup.
+
+| Type this | What it does |
+|-----------|-------------|
+| `/seo-aeo-pro:seo-review` | Review a client site and produce an evidence-backed worklist |
+| `/seo-aeo-pro:buyer-research` | Collect real buyer questions and turn them into briefs and test prompts |
+| `/seo-aeo-pro:content-pipeline` | Brief, expert interview, draft and claim check |
+| `/seo-aeo-pro:page-builder` | Plan comparison, alternatives, use case, integration, definition and data pages |
+| `/seo-aeo-pro:search-actions` | Diagnose decay, low CTR, link gaps, merges and changes |
+| `/seo-aeo-pro:mentions-and-reviews` | Find roundups, directories and review work, and draft outreach |
+| `/seo-aeo-pro:prompt-tracker` | Record AI answers for fixed prompts and compare weeks |
+
+## Skills That Start on Their Own
+
+Claude loads these skills when your request matches:
+
+- **seo-keywords** — keyword research, clustering, intent, topical authority, programmatic SEO
+- **seo-technical-audit** — crawlability, structured data, Core Web Vitals, JavaScript SEO, cannibalization, hreflang
+- **seo-content** — on-page scoring, E-E-A-T review, readability, featured snippets, content gaps and decay
+- **seo-local** — Google Business Profile, NAP, citations, review responses, local keywords
+- **seo-backlinks** — competitor link profiling, outreach plans, toxic links, monthly reporting
+- **seo-aeo** — AI search across Google, ChatGPT, Perplexity, Gemini, Grok and Claude, plus video, voice, AI crawlers and citation monitoring
+- **seo-competitor** — competitor profiles, SERP share, content gaps, technical and AI-visibility comparison
 
 ---
 
@@ -132,132 +169,88 @@ Just type any command. Here are the most popular ones:
 ### "I want to check if my website has SEO problems"
 
 ```
-/audit https://mywebsite.com
+/seo-aeo-pro:audit https://mywebsite.com
 ```
 
-You'll get:
+You get:
 - An overall health score (0-100)
-- Category-by-category breakdown
-- A prioritized list of fixes (most impactful first)
+- A breakdown by category
+- A prioritized list of fixes, with the most important first
 
 ### "I want to find keywords my customers are searching for"
 
 ```
-/keywords "emergency plumber austin" --local
+/seo-aeo-pro:keywords "emergency plumber austin" --local
 ```
 
-You'll get:
-- A list of keywords people actually search for
-- How hard each keyword is to rank for
-- Which keywords will bring the most revenue
-- Groups of related keywords you should target together
+You get:
+- Keyword opportunities with their source, and clearly labeled candidates
+- Provider metrics where available, and a difficulty estimate
+- Priorities based on buyer fit and the available evidence
+- Groups of related keywords that one page can serve
 
 ### "I want to score a specific page"
 
 ```
-/score-page https://mysite.com/services "plumber austin"
+/seo-aeo-pro:score-page https://mysite.com/services "plumber austin"
 ```
 
-You'll get:
+You get:
 - A score out of 100
-- Breakdown: title tag, meta description, headings, content depth, images, links, etc.
-- The top 5 things to fix to improve your ranking
+- A breakdown: title, description, headings, first-hand evidence, wording, images, links and more
+- The top fixes for the page
 
 ### "I need Google Business Profile posts for the month"
 
 ```
-/gbp-calendar "joes-plumbing"
+/seo-aeo-pro:gbp-calendar "joes-plumbing"
 ```
 
-You'll get:
-- 12-16 ready-to-publish posts for the entire month
-- Mix of tips, offers, updates, and service highlights
-- Each post includes suggested photos and calls-to-action
+You get:
+- 12-16 draft posts for the month
+- A mix of tips, offers, updates and service highlights
+- A suggested photo and call to action for each post
 
 ### "I want to know if AI search engines mention my brand"
 
 ```
-/aeo-check "Joe's Plumbing" "best plumber austin" "emergency plumber near me"
+/seo-aeo-pro:aeo-check "Joe's Plumbing" "best plumber austin" "emergency plumber near me"
 ```
 
-You'll get:
-- Whether your brand appears in Google AI Overviews
-- Which competitors show up instead
-- What to change so AI search engines recommend you
+You get:
+- Available AI answers and their cited URLs, with source and date
+- Page and brand readiness findings, including what was not measured
+- Prioritized page improvements and prompts to test again
 
-### "I want to know what people are asking AI chatbots about my industry"
+### "I want to know what people ask about my industry"
 
 ```
-/enhance-aeo "joes-plumbing" "emergency plumber"
+/seo-aeo-pro:enhance-aeo "joes-plumbing" "emergency plumber"
 ```
 
-You'll get:
-- Every question people ask about your topic (mined from Google PAA, autocomplete, Reddit, and Quora)
-- Which of your keywords trigger AI Overviews and whether you're cited
-- Which competitors AI engines cite instead — and why
-- A priority action plan: top questions to answer, pages to restructure, content gaps to fill
+You get:
+- Questions from search and communities, each with its source
+- AI Overview and prompt evidence where it exists
+- The state of your AI crawler settings and what each one does
+- An action plan: questions to answer, pages to improve and gaps to fill
 
 ---
 
-## 🔥 Enhanced AEO Discovery (`/enhance-aeo`)
+## Evidence and Google Guidance
 
-**The most powerful command in the plugin.** This is how you find out what real people are asking AI chatbots — and make sure AI engines cite YOU in the answers.
+The plugin separates what it measured from what it infers. A page found by Firecrawl is not a Google rank, and an ordinary web result is not an AI citation. If no source supplies a number, the report says "unmeasured". See [evidence sources](references/provider-routing.md).
 
-### The Problem
+The advice follows Google's Search documentation, checked on December 22, 2026. [Search guidance](references/search-guidance.md) lists each rule with a link to its source. Some examples:
 
-You can't see what people ask ChatGPT, Perplexity, or Google AI. Those platforms don't share query data. So how do you optimize for something you can't measure?
-
-### The Solution
-
-People ask AI chatbots the same questions they search on Google, ask on Reddit, and type into Quora. `/enhance-aeo` mines ALL of those sources to reverse-engineer what people are asking AI — then tests whether you show up in AI answers.
-
-### How to Run It
-
-```
-/enhance-aeo "client-name" "your main topic"
-```
-
-### What It Runs (5 Modules)
-
-| Module | What it does | Why it matters |
-|--------|-------------|----------------|
-| **1. PAA Chain Mining** | Mines Google's "People Also Ask" boxes using what/how/why/vs patterns | PAA questions = the exact questions people ask ChatGPT and Perplexity |
-| **2. Autocomplete Mining** | Scrapes Google autocomplete with 7 modifiers (how, best, for, can, should, is, a) | Autocomplete = real-time search behavior = what people type into AI chatbots |
-| **3. Reddit & Quora Mining** | Finds actual questions on Reddit threads and Quora answers | LLMs are literally trained on this data — these questions ARE AI queries |
-| **4. Question Tree Mapping** | Builds a full who/what/when/where/which/why map around your topic | Covers every angle people approach your topic from |
-| **5. AI Visibility Testing** | Tests your top 20 keywords — checks if AI Overviews appear, if you're cited, who IS cited | Shows exactly where you're invisible to AI and why competitors win |
-
-### What You Get Back
-
-**Master Question List**
-- Every question people ask about your topic — deduplicated across all 5 sources
-- Ranked by frequency (appeared in multiple sources = highest priority)
-- Tagged: source (PAA/Autocomplete/Reddit/Quora), intent (informational/commercial), status (answered on your site or not)
-
-**AI Visibility Scorecard**
-
-| Keyword | AI Overview? | You Cited? | Who's Cited Instead | Gap Level |
-|---------|-------------|------------|---------------------|-----------|
-| best plumber austin | Yes | No | competitor1.com | 🔴 High |
-| emergency plumber near me | Yes | Yes | — | 🟢 None |
-| plumber cost austin | No | — | — | ⚪ No AI Overview |
-
-**Competitor Analysis**
-- Which competitors get cited by AI and why
-- What their content structure looks like vs yours
-- Schema markup differences
-- Content depth differences
-
-**Priority Action Plan**
-1. Top 10 questions to create content for (not yet answered on your site)
-2. Top 5 pages to restructure for AI citation
-3. Schema markup to add
-4. Content gaps where competitors dominate AI results
-5. Reddit/Quora communities to participate in for brand visibility
-
-### No API Keys Needed
-
-Everything runs on Firecrawl search — no Google Search Console, no Ahrefs, no paid tools. Just install and run.
+| Topic | What the plugin does |
+|-------|----------------------|
+| AI Overviews and AI Mode | Checks that a page can be indexed and shown with a snippet, then looks for original, first-hand content |
+| `llms.txt` | Treats it as optional. Google Search does not use it |
+| FAQ and HowTo markup | Expects no rich result, because Google retired both |
+| Length and keyword density | Does not score them |
+| City pages and page templates | Asks for real content behind each page, to avoid Google's doorway and scaled content policies |
+| AI crawlers | Reports search access and model training as separate choices |
+| Google AI reporting | Uses the generative AI reports in Search Console |
 
 ---
 
@@ -265,102 +258,80 @@ Everything runs on Firecrawl search — no Google Search Console, no Ahrefs, no 
 
 | Business Type | Example Commands |
 |---------------|-----------------|
-| **Local businesses** (plumbers, lawyers, dentists) | `/keywords "dentist chicago" --local` then `/gbp-calendar "client"` |
-| **Online software (SaaS)** | `/keywords "project management tool" --saas` then `/topic-map "client" "project management"` |
-| **Online stores** | `/audit https://store.com` then `/schema https://store.com/product` |
-| **Blogs and content sites** | `/content-decay "client"` then `/score-page https://blog.com/post "keyword"` |
+| **Local businesses** (plumbers, lawyers, dentists) | `/seo-aeo-pro:keywords "dentist chicago" --local` then `/seo-aeo-pro:gbp-calendar "client"` |
+| **Online software (SaaS)** | `/seo-aeo-pro:keywords "project management tool" --saas` then `/seo-aeo-pro:topic-map "client" "project management"` |
+| **Online stores** | `/seo-aeo-pro:audit https://store.com` then `/seo-aeo-pro:schema https://store.com/product` |
+| **Blogs and content sites** | `/seo-aeo-pro:content-decay "client"` then `/seo-aeo-pro:score-page https://blog.com/post "keyword"` |
 
----
-
-## Works In Any Editor
-
-| Editor | How to use |
-|--------|-----------|
-| **Terminal** (Mac/Windows/Linux) | Open terminal, type `claude`, then use commands |
-| **VS Code** | Open the built-in terminal (`` Ctrl+` ``), type `claude` |
-| **Cursor** | Open the built-in terminal (`` Ctrl+` ``), type `claude` |
-| **Windsurf** | Open the built-in terminal (`` Ctrl+` ``), type `claude` |
-| **Any editor with a terminal** | Same — open terminal, type `claude` |
+The plugin works in any terminal, including the built-in terminals of VS Code, Cursor and Windsurf. Type `claude`, then use the commands.
 
 ---
 
 ## Managing Multiple Clients
 
-This plugin is built for agencies. You can manage as many clients as you need:
-
 ```
-/new-client "Joe's Plumbing"
-/new-client "Austin Dental Care"
-/new-client "TechStart SaaS"
+/seo-aeo-pro:new-client "Joe's Plumbing"
+/seo-aeo-pro:new-client "Austin Dental Care"
+/seo-aeo-pro:new-client "TechStart SaaS"
 ```
 
-Each client gets their own folder with all their data:
-- Keyword research
-- Audit results
-- Content scores
-- GBP posts
-- Backlink data
-- Monthly reports
-
-Switch between clients by using their name in any command:
+Each client has its own folder:
 
 ```
-/audit https://joesplumbing.com
-/report "joes-plumbing"
-/gbp-calendar "austin-dental-care"
-/keywords "saas analytics" --saas
+.seo/clients/{client}/
+├── keywords/      # research, clusters, topic maps
+├── technical/     # audits, structured data, crawl data
+├── content/       # page scores, briefs, decay
+├── local/         # Business Profile posts, citations, NAP
+├── backlinks/     # link profiles, outreach
+├── aeo/           # AI search analysis, prompt tracker, monitoring
+├── competitors/   # competitor profiles and comparisons
+├── quick-win/     # quick win lists
+├── research/      # buyer questions
+├── review/        # site briefs and worklists
+├── authority/     # placements and mentions
+└── reports/       # power reports (JSON, PDF, HTML) and monthly reports
 ```
 
----
+The plugin adds `.seo/` to `.gitignore`, so client data stays out of your repository. If you used version 1.2.0, your existing `Clients/{client-name}/` folders still work where they are.
 
-## What's Inside (6 Skill Areas)
-
-### 1. Keyword Strategy
-Find keywords that bring revenue, not just traffic. Different workflows for local businesses vs online companies. Includes competitor analysis, keyword grouping, and content planning.
-
-### 2. Technical SEO Audit
-Full website health check: page speed, mobile-friendliness, broken links, missing tags, schema markup, security headers, and 10+ other checks. Scored 0-100 with prioritized fixes.
-
-### 3. Content Optimization
-Score any page's SEO across 10 categories. Check readability, E-E-A-T (Google's quality signals), heading structure, keyword usage, image optimization, and more. Includes a pre-publish checklist for new content.
-
-### 4. Local SEO
-Everything for Google Business Profile: competitor research, post generation, 30-day posting calendars, review response templates, citation audits, and local keyword optimization.
-
-### 5. Backlinks & Reporting
-Reverse-engineer competitor backlinks into a 90-day outreach plan. Find toxic links, discover unlinked brand mentions, and generate professional monthly reports.
-
-### 6. AI Search Optimization (AEO)
-The newest frontier. Optimize your content to appear in Google AI Overviews, Perplexity answers, and ChatGPT responses. Includes entity optimization, structured data for AI, brand SERP management, and **Enhanced AEO Discovery** — mines real questions people ask AI chatbots from Google PAA, autocomplete, Reddit, and Quora, then tests your AI visibility keyword-by-keyword.
+Give a client name to the commands that accept one. Commands that take a URL find the matching client. Commands that take only a topic use the default client.
 
 ---
 
 ## Frequently Asked Questions
 
 **Do I need to know SEO to use this?**
-No. Just type the commands and Claude explains everything in plain language with specific action items.
+No. Type a command, and Claude explains the result and the next steps in plain language.
 
 **Does this cost money?**
-The plugin itself is free and open source. You need a Claude Code subscription and a Firecrawl account (has a free tier).
+The plugin is free under the MIT license. You need a Claude Code subscription and a Firecrawl account, which has a free tier. DataForSEO is optional and charges for each request. The plugin previews those requests, and it sends them only after you approve.
 
 **Can I use this for client work?**
-Yes, it's built specifically for agencies managing multiple clients. Each client's data is kept separate.
+Yes. It is built for agencies, and each client's data is kept separate.
 
-**Does it actually change my website?**
-No. It only analyzes and recommends. You (or your developer) make the actual changes.
+**Does it change my website?**
+No. It analyzes and recommends. You or your developer make the changes.
 
 **What websites can it analyze?**
-Any public website. It works with WordPress, Shopify, Wix, custom sites — anything with a URL.
+Any public website, including WordPress, Shopify, Wix and custom sites.
+
+**Can it promise a ranking or an AI citation?**
+No. No tool has access to Google's internal ranking data. The plugin shows evidence, a priority and a way to test each change.
 
 **How is this different from Semrush or Ahrefs?**
-Those are subscription tools ($100-400/month). This plugin uses AI to perform similar analysis for free using publicly available data. It won't have exact search volume numbers, but it provides volume estimates and everything else you need.
+Those services sell their own search databases. This plugin works from your site, public pages, your Search Console exports and optional DataForSEO data, and it writes the briefs, drafts and reports.
 
 ---
 
-## License
+## Branding
 
-MIT — free to use, modify, and share.
+`/power_report` deliverables are branded with AppDesign360 (logo + navy/green palette). To re-skin, edit the `BRAND` block at the top of [`scripts/generate_power_report.py`](scripts/generate_power_report.py) — swap the logo path and hex codes.
 
 ## Contributing
 
-Found a bug or have an idea? Open an issue or pull request on [GitHub](https://github.com/mangollc/claude-seo-skill).
+Found a bug or have an idea? Open an issue or a pull request on [GitHub](https://github.com/mangollc/claude-seo-skill).
+
+---
+
+© AppDesign360 · [appdesign360.com](https://appdesign360.com) · MIT License

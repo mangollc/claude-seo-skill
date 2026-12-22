@@ -1,19 +1,19 @@
 ---
-description: Deep AI search discovery — mine real questions people ask LLMs, test your keywords across AI engines, and find AEO gaps competitors miss
+description: Discover buyer questions, review observed AI search samples, and identify content gaps.
 argument-hint: "[client-name or domain] [topic or keywords...]"
 ---
 
 # Enhanced AEO Discovery
 
-This command runs 5 deep-discovery modules to uncover what real people ask AI engines and how visible your brand is in AI-generated answers.
+Use the six modules to find sourced buyer questions, build a prompt set, check available engine samples and check crawler settings. Follow [evidence sources](../references/provider-routing.md) and [search guidance](../references/search-guidance.md).
 
-1. Load client context from `.seo/`. If domain doesn't match a client, run standalone
+1. Resolve the client using [client setup](../skills/seo-keywords/rules/client-setup.md), or use a standalone report for an unmatched domain. Create the chosen output directory before provider calls.
 2. If no topic/keywords provided, use the client's top target keywords. If none exist, ask for 3-5 keywords or a main topic
-3. Run all 5 discovery modules below in sequence, saving results after each
+3. Save results after each module. If a source is unavailable, label coverage and proceed with the other evidence.
 
 ## Module 1: People Also Ask (PAA) Chain Mining
 
-Mine Google's "People Also Ask" boxes to uncover the exact questions people type — these are the same questions they ask ChatGPT and Perplexity.
+Collect visible People Also Ask questions from an observed SERP or approved DataForSEO output. Use the searches below for question discovery, and tag questions as PAA only when the source identifies the feature.
 
 ```bash
 firecrawl search "{keyword}" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.firecrawl/paa-main-{keyword-slug}.json --json
@@ -24,14 +24,14 @@ firecrawl search "{keyword} vs" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.
 ```
 
 From the results, extract:
-- All "People Also Ask" questions found
+- Questions explicitly present in an observed PAA feature, plus separately tagged source-page questions
 - Group by intent: informational, navigational, commercial, transactional
 - Flag questions you already answer vs gaps
-- Output a deduplicated question list ranked by estimated frequency
+- Output a deduplicated question list ranked by buyer relevance and independent source corroboration
 
 ## Module 2: Google Autocomplete Mining
 
-Scrape Google's autocomplete suggestions — these reflect real-time search behavior and map directly to what users ask AI chatbots.
+Use actual autocomplete evidence from a browser capture or a dedicated provider export when available. The modifier searches below discover candidate phrases. Label those as generated query variants until an autocomplete source confirms them.
 
 ```bash
 firecrawl search "{keyword} a" --scrape --limit 5 -o .seo/clients/{slug}/aeo/.firecrawl/auto-a-{keyword-slug}.json --json
@@ -44,14 +44,14 @@ firecrawl search "{keyword} is" --scrape --limit 5 -o .seo/clients/{slug}/aeo/.f
 ```
 
 From the results, extract:
-- All suggested completions / related searches
+- Observed completions with their source, or candidate query variants
 - Cluster by question type (what/how/why/best/vs/can/should)
-- Cross-reference with PAA results from Module 1 — overlapping questions are highest priority
-- Flag commercial intent suggestions (these convert)
+- Cross-reference with PAA and buyer evidence, retaining independent source counts
+- Flag likely commercial intent and validate fit with the client's offer
 
 ## Module 3: Reddit & Quora Question Mining
 
-Real people ask real questions on Reddit and Quora — these are the EXACT questions they later ask AI chatbots. LLMs are trained on this data.
+Collect public questions from Reddit and Quora as examples of buyer language. Record the thread URL and observation date.
 
 ```bash
 firecrawl search "site:reddit.com {keyword}" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.firecrawl/reddit-{keyword-slug}.json --json
@@ -62,7 +62,7 @@ firecrawl search "reddit best {keyword}" --scrape --limit 5 -o .seo/clients/{slu
 
 From the results, extract:
 - Thread titles (= the questions people ask)
-- Top-voted answers (= what AI engines learn from and cite)
+- Answers and discussion context, with observed votes when available
 - Brand mentions in discussions (yours and competitors)
 - Common pain points and decision criteria people mention
 - Subreddits where your topic is discussed (these are communities to monitor)
@@ -97,42 +97,32 @@ Build a visual question map:
 
 Compile ALL questions from Modules 1-4 into a master question list:
 - Deduplicate across all sources
-- Rank by frequency (appeared in multiple modules = higher priority)
-- Tag source: PAA, Autocomplete, Reddit, Quora, Question Map
+- Rank by buyer fit and independent source corroboration. Repeated discovery of one thread counts once.
+- Tag the actual source as PAA, Autocomplete, Reddit, Quora, source page, or generated question variant
 - Tag intent: Informational, Commercial, Navigational, Transactional
 - Tag status: Answered on your site / Not answered / Partially answered
+- Map each question to a page. Use an existing page first, and plan a new page only for a separate reader task. One page for each question is scaled content
 
-## Module 5: Automated AI Visibility Testing
+## Module 5: AI visibility evidence
 
-Take the client's top keywords and systematically test AI search visibility.
+Use exact prompt samples from `prompt-tracker`, manually captured results or approved DataForSEO collection. Start with about five recurring questions; keep separate rows by engine, surface and locale. For Google AI Overviews use a directly observed SERP feature, with its own answer and sources. Retain evidence and mark each result completed with known or unknown citations, partial, failed, or unmeasured.
+
+For each query, record any measured organic rank, the engine capture and date, the brand mention and source matches, and the content gap. Firecrawl may retrieve the actual cited URLs for structural comparison. Describe plausible advantages and link the evidence.
+
+## Module 6: Crawler and AI controls
+
+A search engine can only cite pages that it may crawl and show.
 
 ```bash
-# Test each keyword for AI Overview presence and citation
-firecrawl search "{keyword-1}" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.firecrawl/ai-test-kw1.json --json
-firecrawl search "{keyword-2}" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.firecrawl/ai-test-kw2.json --json
-firecrawl search "{keyword-3}" --scrape --limit 10 -o .seo/clients/{slug}/aeo/.firecrawl/ai-test-kw3.json --json
-# ... repeat for all top keywords (up to 20)
+curl -sS --max-time 30 "{domain}/robots.txt" -o .seo/clients/{slug}/aeo/.firecrawl/robots.txt
+curl -sS --max-time 30 -o .seo/clients/{slug}/aeo/.firecrawl/llms.txt -w "%{http_code} %{content_type}\n" "{domain}/llms.txt"
 ```
 
-For each keyword, analyze:
-
-| Keyword | AI Overview? | You Cited? | Top Cited Sources | Your Rank | Gap |
-|---------|-------------|------------|-------------------|-----------|-----|
-| {kw1} | Yes/No | Yes/No | source1, source2 | #N or N/A | High/Med/Low |
-
-Then scrape the top-cited competitor pages:
-```bash
-firecrawl scrape {top-cited-url-1} -o .seo/clients/{slug}/aeo/.firecrawl/competitor-1.json --json
-firecrawl scrape {top-cited-url-2} -o .seo/clients/{slug}/aeo/.firecrawl/competitor-2.json --json
-```
-
-Reverse-engineer WHY they get cited:
-- Content structure (headings, lists, tables)
-- Schema markup present
-- Word count and depth
-- FAQ sections
-- Data/statistics included
-- Author credentials visible
+1. Report allowed or blocked for each search crawler: `Googlebot`, `OAI-SearchBot`, `Claude-SearchBot`, `PerplexityBot`. A block here can remove the site from that engine's answers.
+2. Report the training controls in a separate list: `Google-Extended`, `GPTBot`, `ClaudeBot`, `CCBot`. A block here is often a deliberate choice. `Google-Extended` also covers grounding in Google AI products outside Search.
+3. Check page controls that limit AI answers: `nosnippet`, `max-snippet`, `data-nosnippet` and `noindex`. With Search Console access, read the Search generative AI control.
+4. Use the control table in the search guidance for the effect of each setting. Ask for the owner's intent before you recommend a change.
+5. Note whether `llms.txt` is present, absent or malformed (HTTP 200 with HTML). Google Search does not use the file, so do not score it or list its absence as a problem. If the client wants one for other systems, follow the `llms.txt` section of the [seo-aeo skill](../skills/seo-aeo/SKILL.md).
 
 ## Final Output
 
@@ -142,32 +132,37 @@ Display a consolidated report:
 
 ### 1. Question Discovery Summary
 - Total unique questions found: {count}
-- From PAA: {count} | Autocomplete: {count} | Reddit: {count} | Quora: {count} | Question Map: {count}
+- Counts by observed source, with generated variants counted separately
 - Questions you answer: {count} | Gaps: {count}
-- Top 10 highest-priority questions to answer (ranked by frequency + intent)
+- Top 10 highest-priority questions to answer, with buyer relevance and source support
 
-### 2. AI Visibility Scorecard
-- Keywords tested: {count}
-- Keywords with AI Overview: {count}
-- Keywords where you're cited: {count}
-- Keywords where competitors cited instead: {count}
-- Overall AI visibility: {percentage}
+### 2. AI visibility scorecard
+- Planned, completed, and observed with known sources by engine and surface
+- Prompt, market, date, brand mention, links reported by the engine, and evidence file
+- Optional scoped organic rank and observed AI Overview presence for Google
+- Unknown or missing coverage with the next retest
 
 ### 3. Competitor AI Advantage Analysis
 - Who gets cited most: {competitor list with citation counts}
-- What they do differently: {structural patterns}
-- Quick wins: content format changes that could get you cited
+- What the cited pages offer that yours lack: {first-hand evidence, data, detail, clarity}
+- Test each difference as a hypothesis with a later sample
 
-### 4. Action Plan
+### 4. Crawler and AI Controls
+- Search crawlers that are blocked, with the effect and the owner's intent
+- Training controls in use
+- Page controls that limit snippets or AI answers
+
+### 5. Action Plan
 Priority-ranked list of:
-1. Top 10 questions to create content for (highest frequency, not yet answered)
-2. Top 5 existing pages to restructure for AI citation
-3. Schema markup additions needed
-4. Content gaps where competitors dominate AI results
-5. Reddit/Quora communities to participate in for brand visibility
+1. Crawler or AI settings that conflict with the owner's intent
+2. Top questions to answer, ranked by buyer need and existing coverage
+3. Top 5 existing pages to improve with first-hand evidence, clearer answers or corrected facts
+4. Structured data for visible content that a supported feature can use
+5. Content gaps where recorded samples cite competitors
+6. Reddit or Quora discussions where someone from the business can help and disclose the relationship
 
 Offer to:
-- Generate FAQ content from discovered questions (ready to add to site)
-- Create FAQPage schema from top questions
-- Build a content calendar targeting question gaps
+- Draft answers to the top questions for the pages they belong to
+- Add FAQPage markup where a page shows real questions and answers. Google shows no rich result for it
+- Build a content calendar for the gaps that need their own page
 - Run /aeo-check on specific pages identified as high-opportunity

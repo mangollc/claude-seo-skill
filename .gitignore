@@ -13,3 +13,9 @@ Thumbs.db
 
 # Claude Code local settings
 .claude/
+
+# Git filter-branch leftovers
+.git-rewrite/
+
+# Client working data & reports (local, per-client)
+Clients/
