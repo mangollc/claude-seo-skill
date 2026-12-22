@@ -1,6 +1,6 @@
-# SEO AEO Pro 1.3.0
+# SEO AEO Pro 1.4.1
 
-Version 1.3.0 merges the 1.1.1 local update with the 1.2.0 source. It has 18 commands, seven skills that start on their own, and the seven guided workflows below.
+Version 1.4.1 corrects the layout of the power report and adds optional pages to it. Version 1.4.0 added a helper for Search Console exports to version 1.3.0, which merged the 1.1.1 local update with the 1.2.0 source. The plugin has 18 commands, seven skills that start on their own, and the seven guided workflows below.
 
 | Guided workflow | Command |
 | --- | --- |
@@ -12,7 +12,7 @@ Version 1.3.0 merges the 1.1.1 local update with the 1.2.0 source. It has 18 com
 | Roundups, placements, outreach and review drafts | `/seo-aeo-pro:mentions-and-reviews` |
 | Captured ChatGPT, Gemini, Claude, Perplexity and manual surfaces | `/seo-aeo-pro:prompt-tracker` |
 
-Read the [workflow comparison](references/workflow-coverage.md), [evidence sources for every command](references/provider-routing.md), [search guidance](references/search-guidance.md) and [templates](references/review-templates.md).
+Read the [workflow comparison](references/workflow-coverage.md), [evidence sources for every command](references/provider-routing.md), [search guidance](references/search-guidance.md), [Search Console exports](references/search-console.md) and [templates](references/review-templates.md).
 
 ## Data sources
 
@@ -29,7 +29,26 @@ No direct model-provider credentials are necessary for these integrations. For t
 
 Failed or partial collection exits with status 2 and retains useful evidence. Input or configuration errors exit with status 1. Preview and already-completed collection can be read without provider credentials.
 
-The tracker and search-evidence helpers require Node.js 22+. All commands retain their AI and Firecrawl path and existing report filenames. The scripts make requests only when explicitly run with `--execute`.
+The tracker, search-evidence and search-console helpers require Node.js 22+. All commands retain their AI and Firecrawl path and existing report filenames. The scripts make requests only when explicitly run with `--execute`. The search-console helper makes no requests.
+
+## Changes in 1.4.1
+
+| Area | Change |
+| --- | --- |
+| Power report layout | Section names no longer run under the score labels. A long summary moves the section list down. Priority fixes wrap before they reach the impact label. |
+| Power report pages | The report data can hold `extra_pages`: tables and a roadmap that come after the sections. A comment in `scripts/generate_power_report.py` gives the format. The status of a table row must be `good`, `warn` or `bad`. |
+| Limit of these pages | Each table or roadmap fills one PDF page, which holds about 27 table rows. The PDF leaves out what does not fit. The HTML report shows everything. |
+| Search Console helper | It now also runs when the plugin folder is a link. Before, it printed nothing. |
+
+## Changes in 1.4.0
+
+| Area | Change |
+| --- | --- |
+| Search Console | New helper `scripts/search-console.mjs`. It reads the CSV files that a user downloads from the performance report. It needs no Google sign-in. |
+| Two periods | It compares the site, each query and each page. It splits each click change into impressions, position and CTR. |
+| One period | It finds pages with a low CTR for their position, queries in positions 4 to 20, and queries with several landing pages. |
+| Workflows | `/search-actions`, `/cannibalization`, `/content-decay` and `/report` use the helper when an export is available. |
+| Client data | Saved results go to `search-console/` in the client folder. |
 
 ## Changes in 1.3.0
 
@@ -52,4 +71,4 @@ The tracker and search-evidence helpers require Node.js 22+. All commands retain
 | Reporting | Model and profile compatibility, open-week status and citation coverage qualify comparisons. |
 | Existing workflows | Corrected client preservation, source attribution, raw HTML checks, current search-feature eligibility and stale guidance across commands and skills. |
 
-Verification used 44 automated tests with fixture data and one generated report. Live provider calls remain unverified. After installing this update, restart open Claude Code sessions to load it.
+Verification used 88 automated tests with fixture data and one generated report. The Search Console helper also ran on public sample exports. Live provider calls remain unverified. After installing this update, restart open Claude Code sessions to load it.

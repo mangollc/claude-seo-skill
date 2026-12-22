@@ -6,7 +6,7 @@
 
 # SEO · AEO · AIO · GEO · SXO
 
-**Professional search-visibility toolkit for agencies — Claude Code plugin.** Version 1.3.0, updated December 22, 2026.
+**Professional search-visibility toolkit for agencies — Claude Code plugin.** Version 1.4.1, updated December 22, 2026.
 
 The plugin covers keyword research, technical audits, content, local SEO, backlinks, competitor analysis, AI search and client reports. You type a command, and Claude explains the result in plain language. You do not need SEO experience. Each client has its own folder, so agencies can run many clients at once.
 
@@ -36,7 +36,7 @@ The plugin covers keyword research, technical audits, content, local SEO, backli
 
 3. **For some features only:**
    - Python 3 with `reportlab` and `Pillow`, for the `/power_report` PDF
-   - Node.js 22 or later, for the Prompt Tracker and DataForSEO helpers
+   - Node.js 22 or later, for the Prompt Tracker, DataForSEO and Search Console helpers
    - A DataForSEO account, for keyword metrics, Google ranks and AI answer samples
    - A Google PageSpeed Insights API key, for Core Web Vitals
 
@@ -290,6 +290,7 @@ Each client has its own folder:
 ├── research/      # buyer questions
 ├── review/        # site briefs and worklists
 ├── authority/     # placements and mentions
+├── search-console/ # calculations from Search Console exports
 └── reports/       # power reports (JSON, PDF, HTML) and monthly reports
 ```
 

@@ -344,7 +344,7 @@ firecrawl scrape {url} --format markdown -o .seo/clients/{slug}/technical/crawl-
 
 ## Scoring
 
-Calculate overall technical SEO health score (0-100). Version 1.3.0 uses the weights below. Older local audits had no JavaScript category and gave meta tags and internal linking 15 points each, so do not compare the totals directly.
+Calculate overall technical SEO health score (0-100). Versions 1.3.0 and later use the weights below. Older local audits had no JavaScript category and gave meta tags and internal linking 15 points each, so do not compare the totals directly.
 
 | Category | Weight | Checks |
 |----------|--------|--------|

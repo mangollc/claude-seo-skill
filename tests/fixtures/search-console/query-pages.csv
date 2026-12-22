@@ -1,0 +1,11 @@
+query,page,clicks,impressions,ctr,position
+barcode labels,https://northstar.example/tools/labels,40,1000,0.04,5
+barcode labels,https://northstar.example/blog/label-sizes,10,600,0.016666666666666666,9
+label printer,https://northstar.example/compare/label-printers,30,900,0.03333333333333333,4
+label printer,https://northstar.example/compare/label-printers#thermal,1,300,0.0033333333333333335,6
+northstar workshop,https://northstar.example/,70,300,0.23333333333333334,1
+northstar workshop,https://northstar.example/contact,0,20,0.0,1
+stock count sheet,https://northstar.example/guides/stock-count,12,400,0.03,6
+handheld scanner,https://northstar.example/tools/handheld-scanners,8,500,0.016,6.5
+handheld scanner,https://northstar.example/tools/scanners,9,400,0.0225,7.5
+handheld scanner,https://northstar.example/blog/trade-show-recap,0,100,0.0,14

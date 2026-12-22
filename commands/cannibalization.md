@@ -11,7 +11,7 @@ Follow [evidence sources](../references/provider-routing.md) when choosing DataF
 2. If no URL list exists, save `firecrawl map "{domain}"` output to `.seo/clients/{slug}/technical/sitemap-urls.txt`, or use a provided URL export.
 3. Scrape title tags and H1s from all key pages (service pages, blog posts, landing pages)
 4. Group pages by similar title keywords — pages sharing the same primary keyword target are candidates
-5. For each candidate group, confirm that its URLs target the same intent and check observed Google results or query-by-URL Search Console data. Use matching DataForSEO SERP evidence if available. Firecrawl can identify additional candidates.
+5. For each candidate group, confirm that its URLs target the same intent and check observed Google results or query-by-URL Search Console data. Use matching DataForSEO SERP evidence if available. Firecrawl can identify additional candidates. If the user has rows that hold both query and page, run `landing-pages` as [Search Console exports](../references/search-console.md) describes, and add the queries that it finds to the candidates.
 6. For each confirmed cannibalization case, recommend one of:
    - **Merge**: the pages serve the same intent and consolidation has evidence-backed benefit. Preserve useful content, inbound paths and a redirect/retest plan.
    - **Differentiate**: pages serve different intents — adjust titles/content to target distinct keywords

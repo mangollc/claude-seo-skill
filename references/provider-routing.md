@@ -48,6 +48,10 @@ Use Node.js 22+ from the client project. Resolve the absolute path to `scripts/s
 
 For answers from ChatGPT, Gemini, Claude and Perplexity, see [Prompt Tracker](../skills/prompt-tracker/SKILL.md). Separate web and model API samples, including when the brand appears in the text versus the engine reports a source or citation.
 
+## Running the Search Console helper
+
+When the user has Search Console exports, run `scripts/search-console.mjs` instead of working out the numbers yourself. It compares two periods, finds pages with a low CTR, lists queries in positions 4 to 20 and finds queries with several landing pages. It is free, sends nothing and needs no Google sign-in. Read [Search Console exports](search-console.md) for the export steps, the commands and the limits of each result.
+
 ## Preparing and preserving evidence
 
 Resolve the selected client's project directory, profile and scope first using [client setup](../skills/seo-keywords/rules/client-setup.md). Create the output file's parent directory before a request. Use unique dated filenames for raw captures and preserve the last successful artifact when a refresh fails. All example braces denote values to replace. Validate client and filename slugs, quote shell arguments safely, and pass free-form prompts through JSON files. Choose the existing authorized provider connection. Credentials missing for one provider should leave the remaining supported work usable.

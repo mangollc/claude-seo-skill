@@ -245,12 +245,12 @@ def overview_page(c, data, page_num):
     c.drawString(MARGIN, H - MARGIN - 6, "Executive Summary")
     c.setFillColor(MUTED)
     c.setFont("Helvetica", 10)
-    for i, line in enumerate(wrap(c, data.get("executive_summary", ""),
-                                  "Helvetica", 10, W - 2 * MARGIN)):
+    summary_lines = wrap(c, data.get("executive_summary", ""), "Helvetica", 10, W - 2 * MARGIN)
+    for i, line in enumerate(summary_lines):
         c.drawString(MARGIN, H - MARGIN - 26 - i * 13, line)
 
-    # section score rows
-    top = H - MARGIN - 90
+    # section score rows (start below the summary, however long it is)
+    top = min(H - MARGIN - 90, H - MARGIN - 26 - len(summary_lines) * 13 - 18)
     row_h = 74
     for i, s in enumerate(data["sections"]):
         y = top - i * row_h
@@ -266,7 +266,8 @@ def overview_page(c, data, page_num):
         c.drawString(MARGIN + 86, y - 12, s["key"])
         c.setFillColor(INK)
         c.setFont("Helvetica-Bold", 11)
-        c.drawString(MARGIN + 130, y - 12, SECTION_BLURB.get(s["key"], s.get("name", "")))
+        # name only — the full blurb overruns the status chip
+        c.drawString(MARGIN + 130, y - 12, SECTION_BLURB.get(s["key"], s.get("name", "")).split(" — ")[0])
         c.setFillColor(MUTED)
         c.setFont("Helvetica", 9)
         for j, line in enumerate(wrap(c, s.get("summary", ""), "Helvetica", 9,
@@ -338,7 +339,7 @@ def section_page(c, s, page_num):
             c.setFillColor(color)
             c.setFont("Helvetica-Bold", 10)
             c.drawString(MARGIN + 6, y, glyph[0] if not is_fix else "→")
-            lines = wrap(c, text, "Helvetica", 9.5, W - 2 * MARGIN - 150)
+            lines = wrap(c, text, "Helvetica", 9.5, W - 2 * MARGIN - (175 if is_fix else 150))
             c.setFillColor(INK)
             c.setFont("Helvetica", 9.5)
             for k, line in enumerate(lines[:2]):
@@ -369,6 +370,109 @@ def section_page(c, s, page_num):
     c.showPage()
 
 
+# ---------------------------------------------------------------------------
+# Optional extra pages  (data["extra_pages"] — rendered after the sections)
+#   {"type": "table", "title", "subtitle", "columns": [...], "widths": [fractions],
+#    "rows": [[cells] | {"cells": [...], "status": "good|warn|bad"}],
+#    "status_col": index, "note": "..."}
+#   {"type": "roadmap", "title", "subtitle", "phases": [{"name", "goal", "items": [...]}]}
+# ---------------------------------------------------------------------------
+STATUS = {"good": GOOD, "warn": WARN, "bad": BAD}
+
+
+def page_header(c, title, subtitle):
+    rrect(c, 0, H - 86, W, 86, 0, fill=PRIMARY)
+    c.setFillColor(WHITE)
+    c.setFont("Helvetica-Bold", 22)
+    c.drawString(MARGIN, H - 46, title)
+    c.setFillColor(HexColor("#CFE0F0"))
+    for i, line in enumerate(wrap(c, subtitle, "Helvetica", 10, W - 2 * MARGIN)[:2]):
+        c.drawString(MARGIN, H - 64 - i * 12, line)
+
+
+def page_note(c, note, y):
+    c.setFillColor(MUTED)
+    for line in wrap(c, note, "Helvetica-Oblique", 8.5, W - 2 * MARGIN):
+        c.drawString(MARGIN, y, line)
+        y -= 11
+
+
+def table_page(c, p, page_num):
+    page_header(c, p["title"], p.get("subtitle", ""))
+    cols = p["columns"]
+    tw = W - 2 * MARGIN
+    widths = [f * tw for f in p.get("widths", [1.0 / len(cols)] * len(cols))]
+    sc = p.get("status_col")
+    y = H - 116
+    rrect(c, MARGIN, y - 7, tw, 20, 4, fill=CARD, stroke=BORDER)
+    c.setFillColor(MUTED)
+    c.setFont("Helvetica-Bold", 7.5)
+    x = MARGIN
+    for col, w in zip(cols, widths):
+        c.drawString(x + 6, y, col.upper())
+        x += w
+    y -= 24
+    for row in p["rows"]:
+        cells = row["cells"] if isinstance(row, dict) else row
+        status = row.get("status") if isinstance(row, dict) else None
+        wrapped = [wrap(c, str(t), "Helvetica", 8.5, w - 12)[:3] for t, w in zip(cells, widths)]
+        rh = max(len(l) for l in wrapped) * 11 + 9
+        if y - rh < 100:
+            break
+        x = MARGIN
+        for k, (lines, w) in enumerate(zip(wrapped, widths)):
+            if k == sc and status:
+                chip(c, x + 4, y - 4, str(cells[k]), STATUS.get(status, MUTED), size=7.5)
+            else:
+                c.setFillColor(INK if k == 0 else HexColor("#374151"))
+                c.setFont("Helvetica-Bold" if k == 0 else "Helvetica", 8.5)
+                for j, line in enumerate(lines):
+                    c.drawString(x + 6, y - j * 11, line)
+            x += w
+        y -= rh
+        c.setStrokeColor(BORDER)
+        c.setLineWidth(0.5)
+        c.line(MARGIN, y + 7, W - MARGIN, y + 7)
+    if p.get("note"):
+        page_note(c, p["note"], min(y - 6, 88))
+    footer(c, page_num)
+    c.showPage()
+
+
+def roadmap_page(c, p, page_num):
+    page_header(c, p["title"], p.get("subtitle", ""))
+    y = H - 118
+    phase_colors = [BAD, WARN, GOOD]
+    for i, ph in enumerate(p["phases"]):
+        col = phase_colors[i % len(phase_colors)]
+        chip(c, MARGIN, y - 4, ph["name"], col, size=9)
+        y -= 20
+        if ph.get("goal"):
+            c.setFillColor(MUTED)
+            for line in wrap(c, ph["goal"], "Helvetica-Oblique", 9, W - 2 * MARGIN):
+                c.drawString(MARGIN, y, line)
+                y -= 12
+            y -= 2
+        for it in ph.get("items", []):
+            lines = wrap(c, it, "Helvetica", 9.5, W - 2 * MARGIN - 22)
+            if y - len(lines) * 12 < 70:
+                break
+            c.setFillColor(col)
+            c.setFont("Helvetica-Bold", 10)
+            c.drawString(MARGIN + 6, y, "→")
+            c.setFillColor(INK)
+            c.setFont("Helvetica", 9.5)
+            for line in lines:
+                c.drawString(MARGIN + 22, y, line)
+                y -= 12
+            y -= 3
+        y -= 12
+    if p.get("note"):
+        page_note(c, p["note"], min(y - 6, 88))
+    footer(c, page_num)
+    c.showPage()
+
+
 def build_pdf(data, path):
     c = canvas.Canvas(path, pagesize=letter)
     c.setTitle(f"Search Visibility Audit — {data['client'].get('name','')}")
@@ -379,6 +483,9 @@ def build_pdf(data, path):
     for s in data["sections"]:
         pn += 1
         section_page(c, s, pn)
+    for p in data.get("extra_pages", []):
+        pn += 1
+        (roadmap_page if p.get("type") == "roadmap" else table_page)(c, p, pn)
     c.save()
 
 
@@ -444,6 +551,33 @@ def build_html(data, path):
           </div>
         </section>'''
 
+    for p in data.get("extra_pages", []):
+        if p.get("type") == "roadmap":
+            body = "".join(
+                f'<h4>{ph["name"]}</h4><p class="goal">{ph.get("goal","")}</p>'
+                f'<ul>{"".join(f"<li>{it}</li>" for it in ph.get("items", []))}</ul>'
+                for ph in p["phases"])
+        else:
+            sc = p.get("status_col")
+            head = "".join(f"<th>{col}</th>" for col in p["columns"])
+            trs = ""
+            for row in p["rows"]:
+                cells = row["cells"] if isinstance(row, dict) else row
+                status = row.get("status") if isinstance(row, dict) else None
+                tds = "".join(
+                    f'<td><span class="tag" style="background:{html_color({"good":90,"warn":70,"bad":50}[status])}">{t}</span></td>'
+                    if k == sc and status else f"<td>{t}</td>"
+                    for k, t in enumerate(cells))
+                trs += f"<tr>{tds}</tr>"
+            body = f'<table class="xt"><thead><tr>{head}</tr></thead><tbody>{trs}</tbody></table>'
+            if p.get("note"):
+                body += f'<p class="goal">{p["note"]}</p>'
+        sections += f'''
+        <section class="card">
+          <div class="card-head" style="background:{BRAND["primary"]}"><div><span class="bigkey" style="font-size:22px">{p["title"]}</span><br><span class="blurb">{p.get("subtitle","")}</span></div></div>
+          <div class="xp">{body}</div>
+        </section>'''
+
     comp = data["composite_score"]
     html = f'''<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -489,6 +623,13 @@ h2.sec{{margin:28px 4px 12px;font-size:20px}}
 .none{{color:#9CA3AF;font-style:italic}}
 .tag{{display:inline-block;color:#fff;font-size:10px;padding:1px 7px;border-radius:10px;font-weight:700}}
 .tag.muted{{background:#6B7280}}
+.xp{{padding:16px 22px 22px;overflow-x:auto}}
+.xt{{width:100%;border-collapse:collapse;font-size:13px}}
+.xt th{{text-align:left;font-size:11px;text-transform:uppercase;color:#6B7280;background:#F8FAFC;padding:8px}}
+.xt td{{padding:8px;border-bottom:1px solid #F1F5F9;vertical-align:top}}
+.xt td:first-child{{font-weight:600}}
+.xp h4{{margin:14px 0 4px;color:var(--navy)}}.xp .goal{{color:#6B7280;font-style:italic;font-size:13px;margin:4px 0}}
+.xp ul{{margin:0;padding-left:20px}}.xp li{{font-size:13px;line-height:1.5;padding:2px 0}}
 .footer{{text-align:center;color:#6B7280;font-size:12px;padding:26px;margin-top:10px}}
 .footer .band{{background:var(--navy);color:#fff;border-radius:14px;padding:18px}}
 .footer .band b{{font-size:15px}}.footer .band small{{color:#BBD3E8}}

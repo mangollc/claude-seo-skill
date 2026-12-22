@@ -1,0 +1,14 @@
+Top pages,Clicks,Impressions,CTR,Position
+https://northstar.example/,120,500,24%,1
+https://northstar.example/tools/scanners,120,1000,12%,2
+https://northstar.example/tools/labels,80,1000,8%,3
+https://northstar.example/guides/inventory-checklist,60,1000,6%,4
+https://northstar.example/guides/stock-count,60,1500,4%,6
+https://northstar.example/tools/handheld-scanners,48,1200,4%,6
+https://northstar.example/pricing,48,1000,4.8%,5
+https://northstar.example/tools/asset-tags,40,500,8%,3
+https://northstar.example/integrations,24,500,4.8%,5
+https://northstar.example/guides/barcode-basics,20,800,2.5%,8
+https://northstar.example/compare/label-printers,20,1000,2%,4
+https://northstar.example/blog/label-sizes,16,400,4%,8
+https://northstar.example/tools/rfid-readers,8,800,1%,24

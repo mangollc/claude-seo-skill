@@ -35,6 +35,7 @@ Resolve the intended project directory before creating `.seo/`. Add `/.seo/` to 
     ├── research/
     ├── review/
     ├── authority/
+    ├── search-console/
     ├── .dataforseo/
     └── reports/
 ```
