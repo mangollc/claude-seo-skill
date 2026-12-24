@@ -107,6 +107,13 @@ def wrap(c, text, font, size, max_w):
         else:
             if cur:
                 lines.append(cur)
+            # Split a word that is wider than the line, such as a long address.
+            while len(w) > 1 and c.stringWidth(w, font, size) > max_w:
+                n = 1
+                while c.stringWidth(w[:n + 1], font, size) <= max_w:
+                    n += 1
+                lines.append(w[:n])
+                w = w[n:]
             cur = w
     if cur:
         lines.append(cur)
@@ -397,28 +404,44 @@ def page_note(c, note, y):
         y -= 11
 
 
-def table_page(c, p, page_num):
+def continue_page(c, title, page_num):
+    """Close this page and start the next one for the same table or roadmap. Return its number."""
+    footer(c, page_num)
+    c.showPage()
+    page_header(c, title, "Continued from the previous page")
+    return page_num + 1
+
+
+def table_pages(c, p, page_num):
+    """Draw the table on as many pages as it needs. Return the last page number."""
     page_header(c, p["title"], p.get("subtitle", ""))
     cols = p["columns"]
     tw = W - 2 * MARGIN
     widths = [f * tw for f in p.get("widths", [1.0 / len(cols)] * len(cols))]
     sc = p.get("status_col")
-    y = H - 116
-    rrect(c, MARGIN, y - 7, tw, 20, 4, fill=CARD, stroke=BORDER)
-    c.setFillColor(MUTED)
-    c.setFont("Helvetica-Bold", 7.5)
-    x = MARGIN
-    for col, w in zip(cols, widths):
-        c.drawString(x + 6, y, col.upper())
-        x += w
-    y -= 24
+
+    def column_names():
+        y = H - 116
+        rrect(c, MARGIN, y - 7, tw, 20, 4, fill=CARD, stroke=BORDER)
+        c.setFillColor(MUTED)
+        c.setFont("Helvetica-Bold", 7.5)
+        x = MARGIN
+        for col, w in zip(cols, widths):
+            c.drawString(x + 6, y, col.upper())
+            x += w
+        return y - 24
+
+    y = column_names()
     for row in p["rows"]:
         cells = row["cells"] if isinstance(row, dict) else row
         status = row.get("status") if isinstance(row, dict) else None
-        wrapped = [wrap(c, str(t), "Helvetica", 8.5, w - 12)[:3] for t, w in zip(cells, widths)]
+        # Measure in the font that draws the cell: the first column is bold.
+        wrapped = [wrap(c, str(t), "Helvetica" if k else "Helvetica-Bold", 8.5, w - 12)
+                   for k, (t, w) in enumerate(zip(cells, widths))]
         rh = max(len(l) for l in wrapped) * 11 + 9
         if y - rh < 100:
-            break
+            page_num = continue_page(c, p["title"], page_num)
+            y = column_names()
         x = MARGIN
         for k, (lines, w) in enumerate(zip(wrapped, widths)):
             if k == sc and status:
@@ -437,26 +460,38 @@ def table_page(c, p, page_num):
         page_note(c, p["note"], min(y - 6, 88))
     footer(c, page_num)
     c.showPage()
+    return page_num
 
 
-def roadmap_page(c, p, page_num):
+def roadmap_pages(c, p, page_num):
+    """Draw the roadmap on as many pages as it needs. Return the last page number."""
     page_header(c, p["title"], p.get("subtitle", ""))
     y = H - 118
+    low = 100 if p.get("note") else 70  # a note needs room above the footer
     phase_colors = [BAD, WARN, GOOD]
     for i, ph in enumerate(p["phases"]):
         col = phase_colors[i % len(phase_colors)]
+        items = [wrap(c, it, "Helvetica", 9.5, W - 2 * MARGIN - 22) for it in ph.get("items", [])]
+        goal = wrap(c, ph.get("goal") or "", "Helvetica-Oblique", 9, W - 2 * MARGIN)
+        # Keep the name and the goal of a phase on the same page as its first item.
+        if y - 22 - 12 * sum(len(lines) for lines in [goal, *items[:1]]) < low:
+            page_num = continue_page(c, p["title"], page_num)
+            y = H - 118
         chip(c, MARGIN, y - 4, ph["name"], col, size=9)
         y -= 20
-        if ph.get("goal"):
+        if goal:
             c.setFillColor(MUTED)
-            for line in wrap(c, ph["goal"], "Helvetica-Oblique", 9, W - 2 * MARGIN):
+            c.setFont("Helvetica-Oblique", 9)
+            for line in goal:
                 c.drawString(MARGIN, y, line)
                 y -= 12
             y -= 2
-        for it in ph.get("items", []):
-            lines = wrap(c, it, "Helvetica", 9.5, W - 2 * MARGIN - 22)
-            if y - len(lines) * 12 < 70:
-                break
+        for lines in items:
+            if y - len(lines) * 12 < low:
+                page_num = continue_page(c, p["title"], page_num)
+                y = H - 118
+                chip(c, MARGIN, y - 4, ph["name"], col, size=9)
+                y -= 20
             c.setFillColor(col)
             c.setFont("Helvetica-Bold", 10)
             c.drawString(MARGIN + 6, y, "→")
@@ -471,6 +506,7 @@ def roadmap_page(c, p, page_num):
         page_note(c, p["note"], min(y - 6, 88))
     footer(c, page_num)
     c.showPage()
+    return page_num
 
 
 def build_pdf(data, path):
@@ -484,8 +520,7 @@ def build_pdf(data, path):
         pn += 1
         section_page(c, s, pn)
     for p in data.get("extra_pages", []):
-        pn += 1
-        (roadmap_page if p.get("type") == "roadmap" else table_page)(c, p, pn)
+        pn = (roadmap_pages if p.get("type") == "roadmap" else table_pages)(c, p, pn + 1)
     c.save()
 
 
@@ -564,8 +599,9 @@ def build_html(data, path):
             for row in p["rows"]:
                 cells = row["cells"] if isinstance(row, dict) else row
                 status = row.get("status") if isinstance(row, dict) else None
+                tag = html_color({"good": 90, "warn": 70, "bad": 50}[status]) if status in STATUS else "#6B7280"
                 tds = "".join(
-                    f'<td><span class="tag" style="background:{html_color({"good":90,"warn":70,"bad":50}[status])}">{t}</span></td>'
+                    f'<td><span class="tag" style="background:{tag}">{t}</span></td>'
                     if k == sc and status else f"<td>{t}</td>"
                     for k, t in enumerate(cells))
                 trs += f"<tr>{tds}</tr>"

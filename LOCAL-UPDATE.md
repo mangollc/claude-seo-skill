@@ -1,6 +1,6 @@
-# SEO AEO Pro 1.4.1
+# SEO AEO Pro 1.4.2
 
-Version 1.4.1 corrects the layout of the power report and adds optional pages to it. Version 1.4.0 added a helper for Search Console exports to version 1.3.0, which merged the 1.1.1 local update with the 1.2.0 source. The plugin has 18 commands, seven skills that start on their own, and the seven guided workflows below.
+Version 1.4.2 keeps every row and item of long tables and roadmaps in the PDF report. Version 1.4.1 corrected the layout of that report and added the optional pages. Version 1.4.0 added a helper for Search Console exports to version 1.3.0, which merged the 1.1.1 local update with the 1.2.0 source. The plugin has 18 commands, seven skills that start on their own, and the seven guided workflows below.
 
 | Guided workflow | Command |
 | --- | --- |
@@ -30,6 +30,15 @@ No direct model-provider credentials are necessary for these integrations. For t
 Failed or partial collection exits with status 2 and retains useful evidence. Input or configuration errors exit with status 1. Preview and already-completed collection can be read without provider credentials.
 
 The tracker, search-evidence and search-console helpers require Node.js 22+. All commands retain their AI and Firecrawl path and existing report filenames. The scripts make requests only when explicitly run with `--execute`. The search-console helper makes no requests.
+
+## Changes in 1.4.2
+
+| Area | Change |
+| --- | --- |
+| Long tables and roadmaps | They now continue on the next PDF page. Before, the PDF left out what did not fit on one page. Roadmap text no longer runs into the footer. |
+| Table cells | A cell shows all of its text. Before, it stopped after three lines. A long address breaks inside its column. |
+| Row status | A status other than `good`, `warn` or `bad` gives a grey label. Before, it stopped the HTML report. |
+| Limit | One table row must fit on one PDF page. A cell can hold about 50 lines. |
 
 ## Changes in 1.4.1
 
@@ -71,4 +80,4 @@ The tracker, search-evidence and search-console helpers require Node.js 22+. All
 | Reporting | Model and profile compatibility, open-week status and citation coverage qualify comparisons. |
 | Existing workflows | Corrected client preservation, source attribution, raw HTML checks, current search-feature eligibility and stale guidance across commands and skills. |
 
-Verification used 88 automated tests with fixture data and one generated report. The Search Console helper also ran on public sample exports. Live provider calls remain unverified. After installing this update, restart open Claude Code sessions to load it.
+Verification used 94 automated tests with fixture data and four generated reports. The Search Console helper also ran on public sample exports. Live provider calls remain unverified. After installing this update, restart open Claude Code sessions to load it.

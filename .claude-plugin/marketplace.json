@@ -5,14 +5,14 @@
   },
   "metadata": {
     "description": "SEO AEO Pro — Professional SEO and AI search optimization toolkit for agencies",
-    "version": "1.4.1"
+    "version": "1.4.2"
   },
   "plugins": [
     {
       "name": "seo-aeo-pro",
       "source": "./",
       "description": "SEO and AI search toolkit for agencies: keyword research, technical audits, content, local SEO, backlinks, competitor analysis, buyer research, page briefs, AI answer tracking and reports. Includes /power_report, a branded PDF and HTML audit. Works with Firecrawl and client data; DataForSEO is optional.",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "author": {
         "name": "AppDesign360"
       },

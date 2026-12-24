@@ -6,7 +6,7 @@
 
 # SEO · AEO · AIO · GEO · SXO
 
-**Professional search-visibility toolkit for agencies — Claude Code plugin.** Version 1.4.1, updated December 22, 2026.
+**Professional search-visibility toolkit for agencies — Claude Code plugin.** Version 1.4.2, updated December 23, 2026.
 
 The plugin covers keyword research, technical audits, content, local SEO, backlinks, competitor analysis, AI search and client reports. You type a command, and Claude explains the result in plain language. You do not need SEO experience. Each client has its own folder, so agencies can run many clients at once.
 
